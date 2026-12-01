@@ -1645,6 +1645,8 @@ if (registrarInstanciaUnica(app, () => ventanaPrincipal, atenderLanzamiento)) ap
         }
         gestorProteccion.actualizarSiHaceFalta();
         escudo.actualizarSiHaceFalta();
+        // Si Patagonia queda abierto varios días, el escudo se sigue renovando solo.
+        setInterval(() => escudo.actualizarSiHaceFalta(), 6 * 60 * 60 * 1000).unref?.();
     })
     .catch((error) => {
         console.error(
