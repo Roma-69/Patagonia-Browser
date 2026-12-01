@@ -19,7 +19,7 @@ test("settings persist across restart; concurrent changes retain the latest succ
         gestor.guardar({ inicio: "https://example.com", restaurar: true }),
         gestor.guardar({ inicio: "http://localhost:3000", restaurar: false })
     ]);
-    assert.deepEqual(await crearConfiguracion(archivo).iniciar(), { inicio: "http://localhost:3000/", restaurar: false, actualizar: true, modoChicos: false, letraGrande: false, sonidoViento: true, buscador: "brave", ia: "", error: "" });
+    assert.deepEqual(await crearConfiguracion(archivo).iniciar(), { inicio: "http://localhost:3000/", restaurar: false, actualizar: true, modoChicos: false, letraGrande: false, sonidoViento: true, buscador: "brave", ia: "", tienePinChicos: false, error: "" });
     await crearConfiguracion(archivo).guardar({ inicio: "https://example.com", restaurar: true, actualizar: false });
     assert.equal((await crearConfiguracion(archivo).iniciar()).actualizar, false);
 });
@@ -86,4 +86,49 @@ test("settings panel loads values and reports failed saves without discarding th
         assert.equal(inicio.value, "https://new.example/");
         assert.equal(window.document.getElementById("estadoConfiguracion").textContent, "Disco lleno");
     } finally { dom.window.close(); }
+});
+
+test("modo chicos con PIN: prenderlo pide PIN, apagarlo pide el mismo PIN y la interfaz no lo puede saltear", async t => {
+    const archivo = await fixture(t);
+    const gestor = crearConfiguracion(archivo);
+    await gestor.iniciar();
+    await assert.rejects(gestor.cambiarModoChicos({ accion: "activar", pin: "12" }), /4 a 8/);
+    await assert.rejects(gestor.cambiarModoChicos({ accion: "activar", pin: "abcd" }), /4 a 8/);
+    const prendido = await gestor.cambiarModoChicos({ accion: "activar", pin: "2580" });
+    assert.equal(prendido.modoChicos, true);
+    assert.equal(prendido.tienePinChicos, true);
+    assert.equal("pinChicos" in prendido, false, "la interfaz nunca ve la huella del PIN");
+    const guardado = JSON.parse(await fs.readFile(archivo, "utf8"));
+    assert.doesNotMatch(JSON.stringify(guardado), /2580/, "el PIN no se guarda tal cual");
+    // Guardar desde la interfaz no apaga el modo chicos ni borra el PIN.
+    const despues = await gestor.guardar({ inicio: "https://example.com", restaurar: true, modoChicos: false, pinChicos: "" });
+    assert.equal(despues.modoChicos, true);
+    assert.equal(despues.tienePinChicos, true);
+    await assert.rejects(gestor.cambiarModoChicos({ accion: "desactivar", pin: "1111" }), /incorrecto/);
+    // Sigue prendido al reiniciar.
+    assert.equal((await crearConfiguracion(archivo).iniciar()).modoChicos, true);
+    const apagado = await gestor.cambiarModoChicos({ accion: "desactivar", pin: "2580" });
+    assert.equal(apagado.modoChicos, false);
+    assert.equal(apagado.tienePinChicos, false);
+});
+
+test("modo chicos: 5 PIN incorrectos traban un minuto", async t => {
+    const archivo = await fixture(t);
+    const gestor = crearConfiguracion(archivo);
+    await gestor.iniciar();
+    await gestor.cambiarModoChicos({ accion: "activar", pin: "123456" });
+    const ahora = 1_000_000;
+    for (let i = 0; i < 5; i++) await assert.rejects(gestor.cambiarModoChicos({ accion: "desactivar", pin: "000000" }, ahora), /incorrecto/);
+    await assert.rejects(gestor.cambiarModoChicos({ accion: "desactivar", pin: "123456" }, ahora + 1000), /Esperá/);
+    assert.equal((await gestor.cambiarModoChicos({ accion: "desactivar", pin: "123456" }, ahora + 61_000)).modoChicos, false);
+});
+
+test("modo chicos prendido antes de la 1.4.2 (sin PIN) se puede apagar", async t => {
+    const archivo = await fixture(t);
+    await fs.writeFile(archivo, JSON.stringify({ inicio: "https://search.brave.com/", restaurar: true, modoChicos: true }));
+    const gestor = crearConfiguracion(archivo);
+    const viejo = await gestor.iniciar();
+    assert.equal(viejo.modoChicos, true);
+    assert.equal(viejo.tienePinChicos, false);
+    assert.equal((await gestor.cambiarModoChicos({ accion: "desactivar", pin: "" })).modoChicos, false);
 });

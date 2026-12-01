@@ -32,13 +32,16 @@
             restaurar.checked = configuracion.restaurar;
             actualizar.checked = configuracion.actualizar !== false;
             chicos.checked = configuracion.modoChicos === true;
+            window.dispatchEvent(new CustomEvent("patagonia:configuracion", { detail: configuracion }));
             letra.checked = configuracion.letraGrande === true;
             viento.checked = configuracion.sonidoViento !== false;
             buscador.value = configuracion.buscador || "brave";
             iaGuardada = configuracion.ia || "";
             bloqueada = Boolean(configuracion.error);
             const avisos = {
-                chicos: configuracion.modoChicos ? "Modo chicos activado." : "Modo chicos desactivado.",
+                chicos: configuracion.modoChicos
+                    ? (configuracion.tienePinChicos ? "Modo chicos activado, con PIN." : "Modo chicos activado sin PIN: apagalo y volvelo a prender para ponerle uno.")
+                    : "Modo chicos desactivado.",
                 letra: configuracion.letraGrande ? "Letra grande activada." : "Letra grande desactivada.",
                 viento: configuracion.sonidoViento !== false ? "Sonido de viento activado." : "Sonido de viento desactivado.",
                 buscador: `Buscador: ${buscador.selectedOptions[0]?.textContent.replace(/\s*\(.*\)$/, "") || "Brave Search"}.`
@@ -87,8 +90,67 @@
         buscadorAnterior = buscador.value;
         ejecutar(() => window.patagonia.guardarConfiguracion(datosFormulario()), "buscador");
     });
-    // El tilde del modo chicos se guarda y aplica al instante.
-    for (const [casilla, aviso] of [[chicos, "chicos"], [letra, "letra"], [viento, "viento"]]) {
+    // Modo chicos con PIN: prenderlo pide elegir un PIN; apagarlo pide ese PIN.
+    const cajaPin = document.getElementById("pinChicos");
+    const textoPin = document.getElementById("pinChicosTexto");
+    const valorPin = document.getElementById("pinChicosValor");
+    const repetirPin = document.getElementById("pinChicosRepetir");
+    const aceptarPin = document.getElementById("pinChicosAceptar");
+    const cancelarPin = document.getElementById("pinChicosCancelar");
+    let accionPin = "";
+    let tienePin = false;
+    window.addEventListener("patagonia:configuracion", evento => { tienePin = evento.detail?.tienePinChicos === true; });
+    function cerrarPin() {
+        cajaPin.hidden = true;
+        accionPin = "";
+        valorPin.value = "";
+        repetirPin.value = "";
+    }
+    function pedirPin(accion) {
+        accionPin = accion;
+        valorPin.value = "";
+        repetirPin.value = "";
+        repetirPin.hidden = accion !== "activar";
+        textoPin.textContent = accion === "activar"
+            ? "Elegí un PIN para el modo chicos. Lo vas a necesitar para apagarlo."
+            : "Escribí el PIN para apagar el modo chicos.";
+        cajaPin.hidden = false;
+        valorPin.focus();
+    }
+    function confirmarPin() {
+        const pin = valorPin.value.trim();
+        if (!/^\d{4,8}$/.test(pin)) { estado.textContent = "El PIN tiene que tener de 4 a 8 números."; valorPin.focus(); return; }
+        if (accionPin === "activar" && repetirPin.value.trim() !== pin) {
+            estado.textContent = "Los dos PIN no coinciden. Escribilos de nuevo.";
+            repetirPin.value = "";
+            repetirPin.focus();
+            return;
+        }
+        const accion = accionPin;
+        cerrarPin();
+        ejecutar(() => window.patagonia.cambiarModoChicos(accion, pin), "chicos");
+    }
+    aceptarPin.addEventListener("click", confirmarPin);
+    cancelarPin.addEventListener("click", () => { cerrarPin(); estado.textContent = ""; });
+    for (const campo of [valorPin, repetirPin]) {
+        campo.addEventListener("keydown", evento => {
+            if (evento.key === "Enter" && !evento.isComposing) { evento.preventDefault(); confirmarPin(); }
+            if (evento.key === "Escape") { evento.preventDefault(); cerrarPin(); }
+        });
+    }
+    chicos.addEventListener("change", () => {
+        // El tilde no cambia hasta que el PIN se confirma.
+        const quiere = chicos.checked;
+        chicos.checked = !quiere;
+        if (!quiere && !tienePin) {
+            // Modo chicos prendido antes de la 1.4.2, sin PIN: se apaga directo.
+            ejecutar(() => window.patagonia.cambiarModoChicos("desactivar", ""), "chicos");
+            return;
+        }
+        pedirPin(quiere ? "activar" : "desactivar");
+    });
+    // La letra grande y el sonido se guardan y aplican al instante.
+    for (const [casilla, aviso] of [[letra, "letra"], [viento, "viento"]]) {
         casilla.addEventListener("change", () => {
             if (!formulario.reportValidity()) { casilla.checked = !casilla.checked; return; }
             ejecutar(() => window.patagonia.guardarConfiguracion(datosFormulario()), aviso);
