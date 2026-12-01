@@ -1,13 +1,14 @@
 // Escudo contra estafas en la PC. Las reglas están en src/shared/escudo.js (las
 // mismas que el celu). Acá se guarda la lista en el equipo, se actualiza una vez
-// por semana y se frenan las páginas peligrosas antes de que carguen.
+// por día y se frenan las páginas peligrosas antes de que carguen.
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const { crearEscudo, leerLista, FUENTES } = require("../shared/escudo");
 
 const ARCHIVO = "escudo-lista.txt";
-const INTERVALO = 7 * 24 * 60 * 60 * 1000;
+// Las estafas nuevas aparecen todos los días: la lista se renueva cada 24 horas.
+const INTERVALO = 24 * 60 * 60 * 1000;
 const MINIMO_DOMINIOS = 500;
 
 // Baja cada lista probando sus copias en orden. Si una lista no baja, se usa
@@ -116,4 +117,4 @@ function crearEscudoPC({ directorioDatos, rutaListaIncluida, fetchImpl = globalT
     };
 }
 
-module.exports = { crearEscudoPC, bajarListas, ARCHIVO };
+module.exports = { crearEscudoPC, bajarListas, ARCHIVO, INTERVALO };

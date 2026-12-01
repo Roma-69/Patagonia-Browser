@@ -1650,7 +1650,114 @@ class _BrowserShellState extends State<BrowserShell>
       // La página abierta se recarga para que valga al toque.
       if (_current.url != null) await _current.gecko?.reload();
     }
-    _showMessage(enabled ? 'Modo chicos activado.' : 'Modo chicos desactivado.');
+    _showMessage(enabled ? 'Modo chicos activado, con PIN.' : 'Modo chicos desactivado.');
+  }
+
+  /// Modo chicos con PIN (igual que en la PC): prenderlo pide elegir un PIN y
+  /// apagarlo pide ese PIN, así los chicos no lo sacan.
+  Future<void> _changeKidsMode(bool enable) async {
+    if (enable) {
+      final pin = await _askKidsPin(choose: true);
+      if (pin == null) return;
+      if (!await GeckoEngineInfo.setKidsPin(pin)) {
+        _showMessage('No se pudo guardar el PIN. Volvé a intentar.');
+        return;
+      }
+      await _setKidsMode(true);
+      return;
+    }
+    // Modo chicos prendido antes de la 1.4.2, sin PIN: se apaga directo.
+    if (!await GeckoEngineInfo.kidsPinExists()) {
+      await _setKidsMode(false);
+      return;
+    }
+    final pin = await _askKidsPin(choose: false);
+    if (pin == null) return;
+    final answer = await GeckoEngineInfo.removeKidsPin(pin);
+    if (answer == 'ok' || answer == 'sinpin') {
+      await _setKidsMode(false);
+    } else if (answer.startsWith('espera:')) {
+      _showMessage('Demasiados intentos. Esperá ${answer.substring(7)} segundos.');
+    } else if (answer == 'incorrecto') {
+      _showMessage('PIN incorrecto.');
+    } else {
+      _showMessage('No se pudo comprobar el PIN. Volvé a intentar.');
+    }
+  }
+
+  Future<String?> _askKidsPin({required bool choose}) {
+    final pin = TextEditingController();
+    final repeat = TextEditingController();
+    String? error;
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          void accept() {
+            final value = pin.text.trim();
+            if (!RegExp(r'^\d{4,8}$').hasMatch(value)) {
+              setDialogState(() => error = 'El PIN tiene que tener de 4 a 8 números.');
+              return;
+            }
+            if (choose && repeat.text.trim() != value) {
+              setDialogState(() => error = 'Los dos PIN no coinciden.');
+              return;
+            }
+            Navigator.pop(dialogContext, value);
+          }
+
+          final digits = <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly];
+          return AlertDialog(
+            title: Text(choose ? 'Elegí un PIN' : 'PIN del modo chicos'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  choose
+                      ? 'Lo vas a necesitar para apagar el modo chicos. Que no lo sepan los chicos.'
+                      : 'Escribí el PIN para apagar el modo chicos.',
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const Key('pinChicos'),
+                  controller: pin,
+                  autofocus: true,
+                  obscureText: true,
+                  keyboardType: TextInputType.number,
+                  maxLength: 8,
+                  inputFormatters: digits,
+                  decoration: const InputDecoration(labelText: 'PIN (4 a 8 números)'),
+                  onSubmitted: (_) {
+                    if (!choose) accept();
+                  },
+                ),
+                if (choose)
+                  TextField(
+                    key: const Key('pinChicosRepetir'),
+                    controller: repeat,
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    maxLength: 8,
+                    inputFormatters: digits,
+                    decoration: const InputDecoration(labelText: 'Repetí el PIN'),
+                    onSubmitted: (_) => accept(),
+                  ),
+                if (error != null)
+                  Text(error!, style: const TextStyle(color: Colors.redAccent)),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancelar'),
+              ),
+              FilledButton(onPressed: accept, child: const Text('Aceptar')),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   Future<void> _setSearchEngine(SearchEngine engine) async {
@@ -2318,12 +2425,12 @@ class _BrowserShellState extends State<BrowserShell>
                     secondary: const Icon(Icons.child_care_outlined),
                     title: const Text('Modo chicos'),
                     subtitle: const Text(
-                      'Bloquea sitios para adultos, fuerza la búsqueda segura y pone YouTube en modo restringido.',
+                      'Bloquea sitios para adultos, fuerza la búsqueda segura y pone YouTube en modo restringido. Pide un PIN para apagarlo.',
                       style: TextStyle(color: _muted),
                     ),
                     value: _kidsMode,
                     activeThumbColor: _green,
-                    onChanged: _gecko ? (value) => toggle(_setKidsMode, value) : null,
+                    onChanged: _gecko ? (value) => toggle(_changeKidsMode, value) : null,
                   ),
                   SwitchListTile(
                     secondary: const Icon(Icons.format_size),

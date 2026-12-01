@@ -1,4 +1,6 @@
 const path = require("node:path");
+const { FusesPlugin } = require("@electron-forge/plugin-fuses");
+const { FuseV1Options, FuseVersion } = require("@electron/fuses");
 const { incluirEnPaquete } = require("./scripts/package-files.cjs");
 
 module.exports = {
@@ -13,6 +15,19 @@ module.exports = {
         },
         ignore: ruta => !incluirEnPaquete(ruta)
     },
+    // Fusibles de Electron: apagan formas de usar el ejecutable de Patagonia para correr
+    // código ajeno (como si fuera Node, con NODE_OPTIONS o con el depurador) y hacen que
+    // solo arranque el app.asar original, sin tocar.
+    plugins: [
+        new FusesPlugin({
+            version: FuseVersion.V1,
+            [FuseV1Options.RunAsNode]: false,
+            [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+            [FuseV1Options.EnableNodeCliInspectArguments]: false,
+            [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: true,
+            [FuseV1Options.OnlyLoadAppFromAsar]: true
+        })
+    ],
     makers: [
         {
             name: "@electron-forge/maker-squirrel",

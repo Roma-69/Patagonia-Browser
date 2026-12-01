@@ -1,14 +1,18 @@
 # Privacidad de Patagonia Browser para Windows
 
-Documento preparado el 8 de septiembre de 2026 para la edición de escritorio de Windows. La [política existente para móviles](PRIVACY.md) es independiente.
+Última actualización: 1 de diciembre de 2026 (versión 1.4.2). La edición de Android tiene su [propia política](PRIVACY.md); las dos funcionan igual.
+
+Patagonia Browser es un navegador gratuito de Patagonia Labs (Christian Ariel Williams). No tiene cuentas de usuario, publicidad propia, analítica ni telemetría, y no hay ningún servidor de Patagonia que reciba tus datos.
 
 ## Datos en el equipo
 
-Patagonia guarda configuración, pestañas de la sesión, historial, favoritos y excepciones del bloqueo de anuncios en el perfil local de Windows. En el código actual, la carpeta del perfil es `%APPDATA%\patagonia-browser-main`.
+Patagonia guarda configuración, pestañas de la sesión, historial, favoritos, la IA elegida en "Tu IA", las listas del escudo y excepciones del bloqueo de anuncios en el perfil local de Windows. El PIN del modo chicos no se guarda: se guarda solo una "huella" (scrypt) que sirve para comprobarlo. En el código actual, la carpeta del perfil es `%APPDATA%\patagonia-browser-main`.
 
 Electron/Chromium también puede guardar cookies, caché y almacenamiento de los sitios dentro del perfil. Los archivos descargados se guardan en el destino que corresponda a la descarga. Los datos locales no se deben considerar cifrados por Patagonia.
 
 El código de Patagonia no implementa una cuenta de usuario ni un servidor propio que reciba o sincronice el historial y los favoritos.
+
+El modo incógnito usa una sesión aparte que no se escribe al disco y se borra al cerrar la última pestaña de incógnito; sus descargas salen de la lista en ese momento (el archivo bajado queda en la carpeta que elegiste).
 
 ## Navegación y servicios externos
 
@@ -28,11 +32,19 @@ La biblioteca de bloqueo define listas alojadas en GitHub. Las descargas desde e
 
 La integración del motor se puede consultar en [src/main/adblocker.js](src/main/adblocker.js), y las versiones de las bibliotecas en [package-lock.json](package-lock.json).
 
+**Escudo contra estafas.** Una vez por día baja listas públicas de páginas peligrosas (malware-filter, en GitLab, GitHub y Cloudflare Pages). La revisión de cada página se hace en la computadora: nunca se manda qué páginas visitás ([src/shared/escudo.js](src/shared/escudo.js)).
+
+**Modo chicos.** Mientras está prendido, las direcciones de los sitios se resuelven con el DNS familiar de Cloudflare (1.1.1.3), que bloquea sitios para adultos. Cloudflare recibe los nombres de los sitios que se abren (no las páginas ni lo que escribís); ver la [política de Cloudflare 1.1.1.1](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/). Con el modo chicos apagado no se usa.
+
+**Tu IA.** Solo abre la IA que elegiste en una pestaña nueva, como un favorito. Patagonia no le manda nada de la página que estás viendo. Patagonia no tiene IA propia.
+
+**Login de Google.** En las páginas de inicio de sesión de Google, Patagonia se presenta como lo que es (Chromium/Electron). Si Google no deja entrar, Patagonia puede ofrecer abrir esa página en otro navegador instalado; no lee ni guarda tu contraseña.
+
 ## Permisos y contenido de páginas
 
 Los permisos admitidos para los sitios, como cámara, micrófono y ubicación, requieren la confirmación prevista por la aplicación y por el sistema. El permiso concedido a un sitio no impide que ese sitio trate la información según su propia política.
 
-La función local de extracción y resumen utiliza el contenido de la página que la persona selecciona. La edición documentada usa reglas locales y no tiene conectado un servicio externo de IA para esa función.
+El modo lectura y la limpieza de fotos se hacen en la computadora, sin internet: a las fotos que subís o bajás se les borran la ubicación GPS, el modelo de la cámara y la marca FBMD de Facebook/Instagram.
 
 ## Conservación y borrado
 
@@ -48,6 +60,6 @@ Esta documentación describe el comportamiento del código disponible, no una au
 
 ## Traductor de páginas
 
-La traducción de inglés a español se hace dentro de tu equipo, con el motor y el modelo de Firefox Translations que vienen con Patagonia: el texto de la página no sale de la computadora y no se necesita internet para traducir. Las opciones "Siempre traducir" y "Nunca en este sitio" se guardan solo en tu equipo.
+La traducción se hace dentro de tu equipo, con el motor de Firefox Translations: el texto de la página no sale de la computadora. El inglés viene con Patagonia; la primera vez que traducís otro idioma, se baja ese idioma desde los servidores de Mozilla. Las opciones "Siempre traducir" y "Nunca en este sitio" se guardan solo en tu equipo.
 
 Si elegís **Usar Google (no privado)**, Patagonia abre la página a través de Google Translate: Google recibe la dirección de la página y su contenido. Esa opción se usa solo cuando la tocás.

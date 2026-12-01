@@ -140,15 +140,6 @@ class GeckoTranslationState {
   }
 }
 
-/// Texto de la página para el asistente, leído por la extensión patagonia_lector.
-class GeckoPageText {
-  const GeckoPageText({required this.title, required this.url, required this.text});
-
-  final String title;
-  final String url;
-  final String text;
-}
-
 /// Habla con una pestaña GeckoView nativa.
 class GeckoController {
   GeckoController(int id, this.events)
@@ -291,24 +282,6 @@ class GeckoController {
     }
   }
 
-  /// null si la página no se puede leer (o no contesta a tiempo).
-  Future<GeckoPageText?> readPage() async {
-    if (_disposed) return null;
-    try {
-      final value = await _channel.invokeMethod<Object?>('readPage');
-      if (value is! Map) return null;
-      return GeckoPageText(
-        title: _text(value['title']),
-        url: _text(value['url']),
-        text: _text(value['text']),
-      );
-    } on PlatformException {
-      return null;
-    } on MissingPluginException {
-      return null;
-    }
-  }
-
   void dispose() {
     _disposed = true;
     _channel.setMethodCallHandler(null);
@@ -379,6 +352,19 @@ class GeckoEngineInfo {
   /// Modo chicos: DNS familiar, búsqueda segura y YouTube restringido.
   static Future<void> setKidsMode(bool enabled) =>
       _engine<void>('setKidsMode', enabled);
+
+  /// PIN del modo chicos (PinChicos.kt): ¿ya hay uno elegido?
+  static Future<bool> kidsPinExists() async =>
+      await _engine<bool>('kidsPinExists') ?? false;
+
+  /// Guarda el PIN del modo chicos. false si no se pudo.
+  static Future<bool> setKidsPin(String pin) async =>
+      await _engine<bool>('setKidsPin', pin) ?? false;
+
+  /// Comprueba el PIN y, si es correcto, lo borra para apagar el modo chicos.
+  /// Devuelve `ok`, `sinpin`, `incorrecto` o `espera:N` (N = segundos).
+  static Future<String> removeKidsPin(String pin) async =>
+      await _engine<String>('removeKidsPin', pin) ?? 'error';
 
   /// Letra grande (125 %) en todas las páginas.
   static Future<void> setLargeText(bool enabled) =>

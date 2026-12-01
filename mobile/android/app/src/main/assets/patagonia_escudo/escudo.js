@@ -2,7 +2,8 @@
 // Escudo contra estafas en el celu (igual que la PC, src/main/escudo.js). Las reglas
 // están en escudo-reglas.js, copia exacta de src/shared/escudo.js.
 const { crearEscudo, leerLista, FUENTES } = globalThis.PatagoniaEscudo;
-const SEMANA = 7 * 24 * 60 * 60 * 1000;
+// Las estafas nuevas aparecen todos los días: la lista se renueva cada 24 horas.
+const DIA = 24 * 60 * 60 * 1000;
 const PERMISO_MS = 30 * 60 * 1000;
 const escudo = crearEscudo('');
 // "Entrar igual": ese sitio se deja pasar un rato (30 minutos).
@@ -28,8 +29,18 @@ async function bajar() {
   return dominios.size >= 500 ? dominios : null;
 }
 
+async function actualizarSiHaceFalta() {
+  const { fecha } = await browser.storage.local.get('fecha');
+  if (Date.now() - (fecha || 0) < DIA) return;
+  const nueva = await bajar();
+  if (!nueva) return;
+  const texto = [...nueva].join('\n');
+  escudo.cambiarLista(nueva);
+  await browser.storage.local.set({ lista: texto, fecha: Date.now() });
+}
+
 async function iniciar() {
-  const guardado = await browser.storage.local.get(['lista', 'fecha']);
+  const guardado = await browser.storage.local.get('lista');
   if (guardado.lista) {
     escudo.cambiarLista(guardado.lista);
   } else {
@@ -37,12 +48,7 @@ async function iniciar() {
       escudo.cambiarLista(await (await fetch(browser.runtime.getURL('escudo-lista.txt'))).text());
     } catch (_) { /* queda el control de imitaciones */ }
   }
-  if (Date.now() - (guardado.fecha || 0) < SEMANA) return;
-  const nueva = await bajar();
-  if (!nueva) return;
-  const texto = [...nueva].join('\n');
-  escudo.cambiarLista(nueva);
-  await browser.storage.local.set({ lista: texto, fecha: Date.now() });
+  await actualizarSiHaceFalta();
 }
 
 browser.webRequest.onBeforeRequest.addListener(
@@ -69,3 +75,5 @@ browser.runtime.onMessage.addListener((mensaje) => {
 });
 
 iniciar().catch(() => {});
+// Si el navegador queda abierto varios días, el escudo se sigue renovando solo.
+setInterval(() => { actualizarSiHaceFalta().catch(() => {}); }, 6 * 60 * 60 * 1000);

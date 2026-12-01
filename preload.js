@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld("patagonia", {
     menuTraduccion: posicion => ipcRenderer.send("traduccion-menu", posicion),
     obtenerConfiguracion: () => ipcRenderer.invoke("obtener-configuracion"),
     guardarConfiguracion: datos => ipcRenderer.invoke("guardar-configuracion", datos),
+    cambiarModoChicos: (accion, pin) => ipcRenderer.invoke("modo-chicos", { accion: String(accion), pin: String(pin ?? "") }),
     obtenerSonidoViento: () => ipcRenderer.invoke("obtener-sonido-viento"),
     recibirSonidoViento: callback => suscribir("sonido-viento", callback),
     recibirEnfoqueDireccion: callback => suscribir("enfocar-direccion", callback),

@@ -846,7 +846,14 @@ button{
                     <input id="modoChicos" type="checkbox">
                     Modo chicos
                 </label>
-                <p>Bloquea sitios para adultos, fuerza la búsqueda segura (Brave Search, DuckDuckGo, Google, Bing) y pone YouTube en modo restringido. Se aplica apenas lo tildás o destildás.</p>
+                <p>Bloquea sitios para adultos, fuerza la búsqueda segura (Brave Search, DuckDuckGo, Google, Bing) y pone YouTube en modo restringido. Al prenderlo elegís un PIN, y para apagarlo hay que escribirlo: así los chicos no lo sacan.</p>
+                <div id="pinChicos" class="pin-chicos" hidden>
+                    <p id="pinChicosTexto"></p>
+                    <input id="pinChicosValor" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN del modo chicos" placeholder="PIN (4 a 8 números)">
+                    <input id="pinChicosRepetir" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Repetí el PIN" placeholder="Repetí el PIN">
+                    <button id="pinChicosAceptar" class="historial-accion" type="button">Aceptar</button>
+                    <button id="pinChicosCancelar" class="historial-accion" type="button">Cancelar</button>
+                </div>
                 <label class="configuracion-casilla">
                     <input id="letraGrande" type="checkbox">
                     Letra grande
@@ -1016,6 +1023,10 @@ button{
     #panelConfiguracion p { color:#c4cbd8; font-size:12px; line-height:1.5; margin:10px 0; }
     #paginaInicio, #buscador { width:100%; padding:9px; color:#fff; background:#151a23; border:1px solid #59657c; border-radius:6px; }
     #panelConfiguracion .configuracion-casilla { display:flex; align-items:start; gap:8px; line-height:1.5; }
+    #panelConfiguracion .pin-chicos { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:4px 0 12px; }
+    #panelConfiguracion .pin-chicos p { flex-basis:100%; margin:0; font-weight:600; }
+    #panelConfiguracion .pin-chicos input { width:12em; }
+    #panelConfiguracion .pin-chicos[hidden] { display:none; }
 </style>
 <style>
     #barraBusqueda { position:absolute; top:108px; left:0; right:0; height:44px; display:flex;

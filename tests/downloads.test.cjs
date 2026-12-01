@@ -28,7 +28,7 @@ function fixture(comprobarArchivo = async () => ({ isFile: () => true })) {
         sesion, shell: { showItemInFolder: ruta => carpetas.push(ruta) },
         obtenerVentana: () => ventana, esPestanaPropia: wc => wc === contenido, comprobarArchivo
     });
-    function iniciar(item = new Descarga()) { sesion.emit("will-download", {}, item, contenido); return item; }
+    function iniciar(item = new Descarga(), desde = sesion) { desde.emit("will-download", {}, item, contenido); return item; }
     return { ...gestor, iniciar, enviados, carpetas, sesion, handlers, evento,
         llamar: (canal, id) => handlers[canal](evento, id) };
 }
@@ -199,4 +199,21 @@ test("toolbar shortcut opens the sidebar once and brings downloads into view", a
         assert.equal(desplazamientos, 2);
         await new Promise(resolve => setImmediate(resolve));
     } finally { dom.window.close(); }
+});
+
+test("al cerrar el incógnito sus descargas salen de la lista (igual que en el celu)", () => {
+    const f = fixture();
+    const privada = new EventEmitter();
+    f.agregarSesion(privada, { privada: true });
+    const comun = f.iniciar();
+    const oculta = f.iniciar(new Descarga(), privada);
+    const enCurso = f.iniciar(new Descarga(), privada);
+    for (const item of [comun, oculta]) { item.ruta = path.resolve("a.txt"); item.emit("done", {}, "completed"); }
+    assert.equal(f.snapshot().descargas.length, 3);
+    assert.equal("privada" in f.snapshot().descargas[0], false);
+    f.olvidarPrivadas();
+    assert.equal(f.snapshot().descargas.length, 2, "la que sigue bajando no se corta");
+    enCurso.emit("done", {}, "completed");
+    assert.equal(f.snapshot().descargas.length, 1);
+    assert.equal(f.snapshot().descargas[0].estado, "completada");
 });
