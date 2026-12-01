@@ -7,6 +7,11 @@ const { JSDOM } = require('jsdom');
 const { crearConfiguracion } = require('../src/main/settings');
 const texto = archivo => fs.readFileSync(path.join(__dirname, '..', archivo), 'utf8');
 const turno = () => new Promise(resolve => setTimeout(resolve, 5));
+// Guardar calcula la huella del PIN y escribe en el disco: en Windows tarda más. Se espera
+// hasta que la interfaz termine (sin "Guardando…"), con un máximo de 5 segundos.
+async function hastaQue(condicion) {
+    for (let i = 0; i < 500 && !condicion(); i++) await turno();
+}
 
 test('Configuración: el tilde del modo chicos pide PIN para prender y para apagar', async t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'patagonia-pin-'));
@@ -41,7 +46,7 @@ test('Configuración: el tilde del modo chicos pide PIN para prender y para apag
     assert.match($('estadoConfiguracion').textContent, /no coinciden/);
     $('pinChicosRepetir').value = '4321';
     $('pinChicosAceptar').click();
-    await turno(); await turno();
+    await hastaQue(() => chicos.checked && !chicos.disabled);
     assert.equal(chicos.checked, true);
     assert.equal(gestor.estado().modoChicos, true);
 
@@ -51,7 +56,7 @@ test('Configuración: el tilde del modo chicos pide PIN para prender y para apag
     assert.equal($('pinChicosRepetir').hidden, true);
     $('pinChicosValor').value = '9999';
     $('pinChicosAceptar').click();
-    await turno(); await turno();
+    await hastaQue(() => /incorrecto/.test($('estadoConfiguracion').textContent));
     assert.match($('estadoConfiguracion').textContent, /incorrecto/);
     assert.equal(chicos.checked, true);
     assert.equal(gestor.estado().modoChicos, true);
@@ -60,7 +65,7 @@ test('Configuración: el tilde del modo chicos pide PIN para prender y para apag
     chicos.dispatchEvent(new w.Event('change'));
     $('pinChicosValor').value = '4321';
     $('pinChicosValor').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    await turno(); await turno();
+    await hastaQue(() => !chicos.checked && !chicos.disabled);
     assert.equal(chicos.checked, false);
     assert.equal(gestor.estado().modoChicos, false);
 });
