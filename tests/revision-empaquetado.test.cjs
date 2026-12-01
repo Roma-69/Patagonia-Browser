@@ -133,3 +133,16 @@ test('una compilación portátil válida publica recursos y dependencias y retir
     await assert.rejects(fs.access(path.join(p.destino, 'anterior.txt')));
     assert.equal((await fs.readdir(path.dirname(p.destino))).length, 1);
 });
+
+test("los fusibles de Electron quedan puestos al empaquetar", () => {
+    const { FuseV1Options } = require("@electron/fuses");
+    const config = require("../forge.config.cjs");
+    const fusibles = config.plugins.find(plugin => plugin.name === "fuses" || plugin.constructor?.name === "FusesPlugin");
+    assert.ok(fusibles, "falta el plugin de fusibles en forge.config.cjs");
+    const opciones = fusibles.fusesConfig || fusibles.config;
+    assert.equal(opciones[FuseV1Options.RunAsNode], false);
+    assert.equal(opciones[FuseV1Options.EnableNodeOptionsEnvironmentVariable], false);
+    assert.equal(opciones[FuseV1Options.EnableNodeCliInspectArguments], false);
+    assert.equal(opciones[FuseV1Options.EnableEmbeddedAsarIntegrityValidation], true);
+    assert.equal(opciones[FuseV1Options.OnlyLoadAppFromAsar], true);
+});
