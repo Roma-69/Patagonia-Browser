@@ -62,9 +62,16 @@ object Actualizacion {
         }
         try {
             if (conexion.responseCode != HttpURLConnection.HTTP_OK) error("HTTP ${conexion.responseCode}")
+            val esperado = conexion.contentLengthLong
             conexion.inputStream.use { entrada ->
                 parcial.outputStream().use { salida -> entrada.copyTo(salida) }
             }
+            // Si la conexión se cortó justo al final, el APK queda incompleto y Android
+            // diría "error al analizar el paquete" en cada intento: se descarta y se baja de nuevo.
+            if (esperado > 0 && parcial.length() != esperado) error("descarga incompleta")
+        } catch (fallo: Exception) {
+            parcial.delete()
+            throw fallo
         } finally {
             conexion.disconnect()
         }

@@ -525,7 +525,7 @@ function obtenerSesionIncognito() {
     // Sin "persist:": nada se guarda en el disco.
     sesionIncognito = session.fromPartition(PARTICION_INCOGNITO, { cache: false });
     gestorPermisosIncognito = prepararSesionPaginas(sesionIncognito);
-    gestorDescargas?.agregarSesion?.(sesionIncognito);
+    gestorDescargas?.agregarSesion?.(sesionIncognito, { privada: true });
     gestorProteccion?.agregarSesion?.(sesionIncognito);
     return sesionIncognito;
 }
@@ -535,6 +535,7 @@ function obtenerSesionIncognito() {
 function vaciarIncognitoSiTermino() {
     if (!sesionIncognito || pestanas.some(pestana => pestana.incognito)) return;
     const sesion = sesionIncognito;
+    gestorDescargas?.olvidarPrivadas?.();
     Promise.allSettled([
         sesion.clearStorageData(),
         sesion.clearCache(),

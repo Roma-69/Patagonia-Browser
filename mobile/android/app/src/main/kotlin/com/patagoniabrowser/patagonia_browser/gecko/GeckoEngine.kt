@@ -19,7 +19,7 @@ import java.util.WeakHashMap
 /**
  * Un solo motor Gecko por proceso (GeckoView no permite más de uno), con:
  * - uBlock Origin instalado tal cual, desde el .xpi oficial firmado por Mozilla que viene en el APK.
- * - "Patagonia Lector", una extensión chiquita propia que le pasa el texto de la página al asistente.
+ * - "Patagonia Lector", una extensión chiquita propia que arma la nota del modo lectura.
  * - Un registro de sesiones "en espera" (ventanas nuevas, pestañas que abre uBO y su panel) que
  *   todavía no tienen una vista de Flutter donde mostrarse.
  */
@@ -382,7 +382,7 @@ object GeckoEngine {
         return result
     }
 
-    /** Extensión propia (assets/patagonia_lector) para que el asistente lea el texto de la página. */
+    /** Extensión propia (assets/patagonia_lector) que arma la nota del modo lectura. */
     fun lector(context: Context): GeckoResult<WebExtension> {
         lector?.let { return it }
         val result = conIncognito(context, runtime(context).webExtensionController.ensureBuiltIn(LECTOR_PATH, LECTOR_ID))

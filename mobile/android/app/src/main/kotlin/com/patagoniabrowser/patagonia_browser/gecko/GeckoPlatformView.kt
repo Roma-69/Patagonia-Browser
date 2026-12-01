@@ -84,7 +84,7 @@ class GeckoPlatformView(
     private val privado = params["private"] == true
     private val popup = params["popup"] == true
 
-    // Lector de texto para el asistente (extensión patagonia_lector).
+    // Modo lectura (extensión patagonia_lector).
     private var lectorPort: WebExtension.Port? = null
     private var nextReadId = 1
     private val reads = HashMap<Int, MethodChannel.Result>()
@@ -379,17 +379,8 @@ class GeckoPlatformView(
                     val json = message as? JSONObject ?: return
                     val id = json.optInt("id")
                     val pending = reads.remove(id) ?: return
-                    if (readerReads.remove(id)) {
-                        pending.success(json.optString("article").ifEmpty { null })
-                        return
-                    }
-                    pending.success(
-                        mapOf(
-                            "title" to json.optString("title"),
-                            "url" to json.optString("url"),
-                            "text" to json.optString("text"),
-                        ),
-                    )
+                    readerReads.remove(id)
+                    pending.success(json.optString("article").ifEmpty { null })
                 }
 
                 override fun onDisconnect(port: WebExtension.Port) {
@@ -397,15 +388,6 @@ class GeckoPlatformView(
                 }
             })
         }
-    }
-
-    private fun readPage(result: MethodChannel.Result) {
-        val port = lectorPort ?: return result.success(null)
-        val readId = nextReadId++
-        reads[readId] = result
-        port.postMessage(JSONObject().put("type", "read").put("id", readId))
-        // Si la página no contesta en 3 segundos, el asistente sigue con el título y la dirección.
-        main.postDelayed({ reads.remove(readId)?.success(null) }, 3000)
     }
 
     /** Modo lectura: la extensión arma la nota con Readability y la devuelve como JSON. */
@@ -514,7 +496,6 @@ class GeckoPlatformView(
             "setActive" -> if (!popup && session.isOpen) {
                 GeckoEngine.setActive(appContext, session, call.arguments == true)
             }
-            "readPage" -> return readPage(result)
             "readArticle" -> return readArticle(result)
             "print" -> return printPage(call.arguments as? String, result)
             "openExternal" -> return openExternal(call.arguments as? String, result)

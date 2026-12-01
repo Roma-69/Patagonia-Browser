@@ -140,15 +140,6 @@ class GeckoTranslationState {
   }
 }
 
-/// Texto de la página para el asistente, leído por la extensión patagonia_lector.
-class GeckoPageText {
-  const GeckoPageText({required this.title, required this.url, required this.text});
-
-  final String title;
-  final String url;
-  final String text;
-}
-
 /// Habla con una pestaña GeckoView nativa.
 class GeckoController {
   GeckoController(int id, this.events)
@@ -284,24 +275,6 @@ class GeckoController {
     try {
       final value = await _channel.invokeMethod<Object?>('readArticle');
       return value is String && value.isNotEmpty ? value : null;
-    } on PlatformException {
-      return null;
-    } on MissingPluginException {
-      return null;
-    }
-  }
-
-  /// null si la página no se puede leer (o no contesta a tiempo).
-  Future<GeckoPageText?> readPage() async {
-    if (_disposed) return null;
-    try {
-      final value = await _channel.invokeMethod<Object?>('readPage');
-      if (value is! Map) return null;
-      return GeckoPageText(
-        title: _text(value['title']),
-        url: _text(value['url']),
-        text: _text(value['text']),
-      );
     } on PlatformException {
       return null;
     } on MissingPluginException {

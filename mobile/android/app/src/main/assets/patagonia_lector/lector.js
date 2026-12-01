@@ -77,15 +77,7 @@
 
   port.onMessage.addListener((message) => {
     if (!message) return;
-    if (message.type === 'read') {
-      const body = document.body;
-      port.postMessage({
-        id: message.id,
-        title: document.title || '',
-        url: location.href || '',
-        text: ((body && body.innerText) || '').slice(0, 30000),
-      });
-    } else if (message.type === 'reader') {
+    if (message.type === 'reader') {
       const nota = articulo();
       port.postMessage({ id: message.id, article: nota ? JSON.stringify(nota) : '' });
     }

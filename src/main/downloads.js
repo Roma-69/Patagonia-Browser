@@ -31,7 +31,7 @@ function registrarDescargas({ ipcMain, sesion, shell, obtenerVentana, esPestanaP
     let temporizador;
 
     function snapshot() {
-        return { revision, descargas: [...registros.values()].reverse().map(({ ruta, ...dato }) => ({ ...dato })) };
+        return { revision, descargas: [...registros.values()].reverse().map(({ ruta, privada, ...dato }) => ({ ...dato })) };
     }
     function enviar() {
         clearTimeout(temporizador);
@@ -48,7 +48,8 @@ function registrarDescargas({ ipcMain, sesion, shell, obtenerVentana, esPestanaP
         const terminadas = [...registros.keys()].filter(id => !activos.has(id));
         for (const id of terminadas.slice(0, Math.max(0, terminadas.length - 100))) registros.delete(id);
     }
-    function alDescargar(evento, item, contenido) {
+    let incognitoTerminado = false;
+    function alDescargar(evento, item, contenido, privada = false) {
         if (!esPestanaPropia(contenido)) return;
         // Aviso en descargas peligrosas: un programa de un sitio desconocido se pregunta antes de bajarlo.
         if (confirmarPeligrosa && !confirmarPeligrosa(item, contenido)) {
@@ -56,7 +57,8 @@ function registrarDescargas({ ipcMain, sesion, shell, obtenerVentana, esPestanaP
             return;
         }
         const id = randomUUID();
-        const dato = { id, nombre: item.getFilename(), estado: "descargando", recibidos: 0, total: 0, ruta: "" };
+        if (privada) incognitoTerminado = false;
+        const dato = { id, nombre: item.getFilename(), estado: "descargando", recibidos: 0, total: 0, ruta: "", privada };
         registros.set(id, dato);
         activos.set(id, item);
         function leer() {
@@ -77,6 +79,8 @@ function registrarDescargas({ ipcMain, sesion, shell, obtenerVentana, esPestanaP
             const terminar = () => {
                 dato.estado = estado === "completed" ? "completada" : estado === "cancelled" ? "cancelada" : "fallida";
                 activos.delete(id);
+                // Si el incógnito ya se cerró mientras bajaba, sale de la lista al terminar.
+                if (dato.privada && incognitoTerminado) registros.delete(id);
                 limitar();
                 actualizar(true);
             };
@@ -90,10 +94,20 @@ function registrarDescargas({ ipcMain, sesion, shell, obtenerVentana, esPestanaP
         actualizar(true);
     }
     const sesionesEscuchadas = new Set();
-    function agregarSesion(otra) {
+    function agregarSesion(otra, { privada = false } = {}) {
         if (sesionesEscuchadas.has(otra)) return;
         sesionesEscuchadas.add(otra);
-        otra.on("will-download", alDescargar);
+        otra.on("will-download", (evento, item, contenido) => alDescargar(evento, item, contenido, privada));
+    }
+    // Al cerrar la última pestaña de incógnito, sus descargas salen de la lista (igual que
+    // en el celu). El archivo bajado queda en la carpeta Descargas, como en todo navegador.
+    function olvidarPrivadas() {
+        incognitoTerminado = true;
+        let cambio = false;
+        for (const [id, dato] of registros) {
+            if (dato.privada && !activos.has(id)) { registros.delete(id); cambio = true; }
+        }
+        if (cambio) actualizar(true);
     }
     agregarSesion(sesion);
 
@@ -127,7 +141,7 @@ function registrarDescargas({ ipcMain, sesion, shell, obtenerVentana, esPestanaP
         shell.showItemInFolder(dato.ruta);
     });
     // agregarSesion: las descargas de las pestañas de incógnito van a la misma lista.
-    return { snapshot, contarActivas: () => activos.size, agregarSesion };
+    return { snapshot, contarActivas: () => activos.size, agregarSesion, olvidarPrivadas };
 }
 
 module.exports = { registrarDescargas, limpiarFotoDescargada };
