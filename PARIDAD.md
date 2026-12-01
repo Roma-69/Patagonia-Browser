@@ -24,7 +24,7 @@ Patagonia es **un solo navegador** en dos equipos. La regla es simple:
 | Traductor privado (en el equipo) | ✅ 1.4.0: inglés incluido; 30 idiomas más se bajan la primera vez | ✅ todos los de Firefox | Mismo motor de Firefox |
 | "Mostrar original" desde el menú | ✅ 1.3.0 (clic derecho) | ✅ | |
 | Buscador: Brave Search por defecto, DuckDuckGo de respaldo | ✅ 1.3.0 Configuración → Buscador | ✅ 1.3.0 Configuración → Buscador | Sin depender de Google ni Microsoft para buscar |
-| Modo chicos (tilde) | ✅ 1.3.0: Brave pasa a safe.search.brave.com | ✅ 1.3.0: Brave pasa a safe.search.brave.com | |
+| Modo chicos (tilde) | ✅ 1.3.0: Brave pasa a safe.search.brave.com. 1.4.2: PIN para prender y apagar (huella scrypt en la configuración) | ✅ 1.3.0: Brave pasa a safe.search.brave.com. 1.4.2: PIN para prender y apagar (huella PBKDF2, `PinChicos.kt`) | 5 PIN mal traban 1 minuto en los dos |
 | Letra grande y modo lectura | ✅ | ✅ | |
 | Abrir un sitio como app | ✅ "Crear app de esta página" | ✅ 1.3.0 "Agregar a la pantalla de inicio" | |
 | Imprimir / guardar como PDF | ✅ Ctrl+P | ✅ 1.3.0 Menú → Imprimir | |
@@ -41,7 +41,7 @@ Patagonia es **un solo navegador** en dos equipos. La regla es simple:
 | Compartir la página | — | ✅ | En la PC se copia la dirección |
 | Fotos limpias (sin GPS ni marca FBMD de Meta) al subir y bajar | ✅ 1.4.0 al elegir, arrastrar o pegar fotos y al bajarlas | ✅ 1.4.0 en el selector de archivos y al bajarlas | Mismo resultado byte a byte (JS y Kotlin) |
 | Sin carteles de cookies | ✅ 1.4.0 EasyList Cookie + annoyances-cookies (Ghostery) | ✅ 1.4.0 reglas generales de EasyList Cookie (extensión Patagonia Cuida) | En la PC hay además reglas por sitio: tapa algunos carteles más |
-| Escudo contra estafas (pantalla roja) | ✅ 1.4.0 | ✅ 1.4.0 (extensión Patagonia Escudo) | Mismas reglas y lista (copia exacta de `src/shared/escudo.js`) |
+| Escudo contra estafas (pantalla roja) | ✅ 1.4.0. 1.4.2: letras de otros alfabetos, ARCA y bancos argentinos, lista cada día | ✅ 1.4.0 (extensión Patagonia Escudo). 1.4.2: igual que la PC | Mismas reglas y lista (copia exacta de `src/shared/escudo.js`) |
 | Descargas: ver progreso, abrir el archivo o la carpeta, cancelar | ✅ panel de descargas | ✅ próxima versión: Menú → Descargas + notificación con porcentaje + "Abrir" al terminar | Antes el celu solo mostraba un cartelito al empezar y al terminar |
 | Aviso en descargas peligrosas | ✅ 1.4.0 cuadro antes de bajar | ✅ 1.4.0 cuadro antes de guardar | Mismas listas (`descargasPeligrosas.js` / `DescargasPeligrosas.kt`) |
 | Modo incógnito | ✅ 1.4.0 pestañas de incógnito (Ctrl+Shift+N, botón 🕶️) | ✅ 1.4.0 Menú → Nueva pestaña de incógnito | En la PC no se puede mover a otra ventana (la ventana aparte usa la sesión normal) |
@@ -61,11 +61,11 @@ Hacerla **en la PC y en el celular** con la versión que se va a publicar:
 - [ ] **Google Meet**: se ve y se escucha (en la PC, también "Presentar ahora").
 - [ ] **Traductor**: una página en inglés y una en portugués; "Mostrar original".
 - [ ] **Buscador**: escribir algo en la barra → abre Brave Search. Cambiar a DuckDuckGo en Configuración → la próxima búsqueda va a DuckDuckGo. Volver a Brave.
-- [ ] **Modo chicos**: tildar, buscar algo para adultos en Brave (tiene que abrir safe.search.brave.com y no mostrar nada para adultos), destildar.
+- [ ] **Modo chicos**: tildar (pide elegir un PIN dos veces), buscar algo para adultos en Brave (tiene que abrir safe.search.brave.com y no mostrar nada para adultos), destildar con un PIN equivocado (sigue prendido) y con el bueno (se apaga).
 - [ ] Favoritos: agregar uno, exportarlo e importarlo en el otro equipo.
 - [ ] **Fotos limpias**: subir una foto sacada con el celu (con ubicación) a un sitio de prueba y bajar una foto de Facebook; ninguna conserva la ubicación.
 - [ ] **Cookies**: entrar a un diario (ej. lanacion.com.ar o elpais.com) y que no aparezca el cartel de cookies.
-- [ ] **Escudo**: abrir `https://mercadopago-seguridad.com` → pantalla roja; *Volver* vuelve; *Entrar igual* deja pasar.
+- [ ] **Escudo**: abrir `https://mercadopago-seguridad.com`, `https://bna-homebanking.com` y `https://mеrcadopago.com` (con la "е" rusa, copiala de acá) → pantalla roja; *Volver* vuelve; *Entrar igual* deja pasar. `https://www.bna.com.ar` y `https://www.arca.gob.ar` abren normal.
 - [ ] **Descargas**: bajar un `.exe` o `.apk` de un sitio desconocido → pregunta antes; uno de GitHub o Microsoft → no pregunta.
 - [ ] **Descargas (lista)**: bajar un PDF → se ve el progreso (en el celu, Menú → Descargas y la notificación) → "Abrir" lo abre. Cancelar una descarga grande a la mitad → no queda archivo a medias.
 - [ ] **Incógnito**: abrir una pestaña de incógnito, entrar a Gmail, cerrarla y abrir otra: no queda la sesión abierta ni en el historial.

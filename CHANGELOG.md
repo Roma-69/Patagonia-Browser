@@ -6,6 +6,33 @@ El formato está inspirado en "Keep a Changelog" y el proyecto seguirá Versiona
 
 ---
 
+## [1.4.2] - Sin publicar (en prueba)
+
+Versión de seguridad, para PC y Android con el mismo número.
+
+### ¿Por qué se actualiza?
+
+- 🛡️ **El escudo contra estafas ahora reconoce ARCA y los bancos argentinos.** Antes cuidaba Mercado Pago, ANSES, el Correo y algunos más, pero una página trucha como `arca-clavefiscal.com`, `bna-homebanking.com` o `bancochubut-online.com` pasaba sin aviso. Ahora también frena imitaciones de **ARCA (ex AFIP), Mi Argentina, Banco Nación, Banco del Chubut, Banco Provincia / Cuenta DNI, Banco Ciudad, Santander, BBVA, Macro, Patagonia, Supervielle, Credicoop, ICBC, Ualá, MODO y Personal Pay**. Los sitios oficiales (por ejemplo `bna.com.ar` o `arca.gob.ar`) entran normal. Los nombres cortos como "arca", "macro" o "modo" solo cuentan si la dirección también habla de claves, trámites, pagos o banco, así no frenamos `arca-de-noe.org` ni `modo-oscuro.com`.
+- 🔤 **Escudo contra letras truchas.** Las estafas escriben `mеrcadopago.com` con una "е" rusa, que a la vista es igual a la nuestra. Antes eso engañaba al escudo; ahora Patagonia pasa esas letras a las comunes antes de comparar y muestra la pantalla roja.
+- 📅 **La lista de páginas peligrosas se renueva todos los días** (antes, una vez por semana). Las estafas nuevas aparecen todos los días, y si dejás Patagonia abierto varios días, se sigue renovando solo.
+- 🔒 **Modo chicos con PIN.** Antes cualquiera lo apagaba destildando la casilla, así que los chicos lo sacaban solos. Ahora, al prenderlo, elegís un PIN de 4 a 8 números, y para apagarlo hay que escribirlo. Si se equivocan 5 veces, queda trabado un minuto. El PIN no se guarda tal cual: se guarda una "huella" que solo sirve para comprobarlo.
+  - Si ya lo tenías prendido de antes, sigue prendido. Apagalo y volvelo a prender para ponerle PIN.
+  - Si te olvidás el PIN: en la PC, cerrá Patagonia y borrá el archivo `configuracion.json` de la carpeta `%APPDATA%\patagonia-browser-main` (vuelve la configuración de fábrica; favoritos e historial no se tocan). En el celu: Ajustes de Android → Aplicaciones → Patagonia Browser → Almacenamiento → Borrar datos (ojo: borra también favoritos e historial; guardalos antes con Favoritos → Exportar).
+- ⚙️ **Motores al día.** El celu pasa a GeckoView 160 (el motor de Firefox) y la PC a Electron 45.5.0. Traen arreglos de seguridad: un navegador con el motor atrasado tiene agujeros que ya se conocen.
+- 🔐 **PC — Patagonia no se puede usar para correr programas ajenos.** Se cerraron por dentro unas puertas del motor (los "fusibles" de Electron) que permitían usar el ejecutable de Patagonia como si fuera otro programa, y ahora solo arranca si sus archivos están intactos. No cambia nada de lo que ves.
+
+### Corregido
+
+- **PC — incógnito:** al cerrar la última pestaña de incógnito, sus descargas salen del panel de descargas, igual que en el celu. El archivo bajado queda en tu carpeta, como en cualquier navegador.
+- **Celular — actualización:** si la descarga de la versión nueva se cortaba justo al final, el APK quedaba incompleto y Android decía "error al analizar el paquete" cada vez. Ahora Patagonia se da cuenta y la vuelve a bajar.
+- **Políticas de privacidad al día** (PC y celu). La del celu hablaba de iPhone y la de la PC todavía mencionaba el resumen de "Patagonia AI". Ahora cuentan todo lo que hace Patagonia hoy, incluido algo que había que decir: con el modo chicos prendido, los nombres de los sitios se consultan al DNS familiar de Cloudflare (así bloquea lo de adultos).
+
+### Mantenimiento
+
+- Se sacó de Android el lector de texto que usaba "Patagonia AI" (ya no existe desde la 1.4.1).
+
+---
+
 ## [1.4.1] - Publicada el 26/11/2026 (PC) y el 27/11/2026 (Android)
 
 ### ¿Por qué se actualiza?
