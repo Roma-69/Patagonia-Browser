@@ -362,7 +362,7 @@ class GeckoEngineInfo {
       await _engine<bool>('setKidsPin', pin) ?? false;
 
   /// Comprueba el PIN y, si es correcto, lo borra para apagar el modo chicos.
-  /// Devuelve "ok", "sinpin", "incorrecto" o "espera:<segundos>".
+  /// Devuelve `ok`, `sinpin`, `incorrecto` o `espera:N` (N = segundos).
   static Future<String> removeKidsPin(String pin) async =>
       await _engine<String>('removeKidsPin', pin) ?? 'error';
 
