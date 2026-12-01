@@ -22,6 +22,7 @@ class FakeGecko {
   String? appVersion;
   String installResult = 'instalando';
   bool isDefaultBrowser = false;
+  String? kidsPin;
   List<Map<String, Object?>> downloads = [];
 
   int get lastId => views.keys.last;
@@ -75,6 +76,17 @@ class FakeGecko {
         if (call.method == 'downloads') return downloads;
         if (call.method == 'openDownload') return 'ok';
         if (call.method == 'openDownloadsFolder') return true;
+        if (call.method == 'kidsPinExists') return kidsPin != null;
+        if (call.method == 'setKidsPin') {
+          kidsPin = call.arguments as String;
+          return true;
+        }
+        if (call.method == 'removeKidsPin') {
+          if (kidsPin == null) return 'sinpin';
+          if (call.arguments != kidsPin) return 'incorrecto';
+          kidsPin = null;
+          return 'ok';
+        }
         return null;
       },
     );
@@ -617,6 +629,12 @@ void main() {
     await openMenuItem(tester, 'Configuración');
     await tester.tap(find.text('Modo chicos'));
     await tester.pumpAndSettle();
+    // Prenderlo pide elegir un PIN (dos veces).
+    await tester.enterText(find.byKey(const Key('pinChicos')), '2580');
+    await tester.enterText(find.byKey(const Key('pinChicosRepetir')), '2580');
+    await tester.tap(find.text('Aceptar'));
+    await tester.pumpAndSettle();
+    expect(gecko.kidsPin, '2580');
     await tester.tap(find.text('Letra grande'));
     await tester.pumpAndSettle();
 
@@ -631,6 +649,33 @@ void main() {
     await tester.tapAt(const Offset(20, 20));
     await tester.pumpAndSettle();
     expect(find.text('Modo chicos activo'), findsOneWidget);
+  });
+
+  testWidgets('apagar el modo chicos pide el PIN', (tester) async {
+    SharedPreferences.setMockInitialValues({'kidsMode': true});
+    gecko.install(tester);
+    gecko.kidsPin = '1234';
+    await tester.pumpWidget(const PatagoniaBrowserApp());
+    await tester.pumpAndSettle();
+
+    await openMenuItem(tester, 'Configuración');
+    await tester.tap(find.text('Modo chicos'));
+    await tester.pumpAndSettle();
+    expect(find.text('PIN del modo chicos'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('pinChicos')), '9999');
+    await tester.tap(find.text('Aceptar'));
+    await tester.pumpAndSettle();
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getBool('kidsMode'), isTrue, reason: 'con el PIN mal sigue prendido');
+    expect(find.text('PIN incorrecto.'), findsOneWidget);
+
+    await tester.tap(find.text('Modo chicos'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('pinChicos')), '1234');
+    await tester.tap(find.text('Aceptar'));
+    await tester.pumpAndSettle();
+    expect(preferences.getBool('kidsMode'), isFalse);
+    expect(gecko.kidsPin, isNull);
   });
 
   testWidgets('el modo chicos guardado se aplica al abrir Patagonia', (

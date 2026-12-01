@@ -60,6 +60,16 @@ class MainActivity : FlutterActivity(), AndroidPermissionRequester {
                     GeckoEngine.setKidsMode(this, call.arguments == true)
                     result.success(null)
                 }
+                // PIN del modo chicos (ver PinChicos.kt). La huella se calcula fuera del hilo principal.
+                "kidsPinExists" -> result.success(PinChicos.existe(this))
+                "setKidsPin" -> Thread {
+                    val listo = PinChicos.poner(this, call.arguments as? String)
+                    runOnUiThread { result.success(listo) }
+                }.start()
+                "removeKidsPin" -> Thread {
+                    val respuesta = PinChicos.quitar(this, call.arguments as? String)
+                    runOnUiThread { result.success(respuesta) }
+                }.start()
                 "setLargeText" -> {
                     GeckoEngine.setLargeText(this, call.arguments == true)
                     result.success(null)

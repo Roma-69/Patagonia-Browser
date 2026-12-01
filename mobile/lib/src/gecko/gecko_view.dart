@@ -380,6 +380,19 @@ class GeckoEngineInfo {
   static Future<void> setKidsMode(bool enabled) =>
       _engine<void>('setKidsMode', enabled);
 
+  /// PIN del modo chicos (PinChicos.kt): ¿ya hay uno elegido?
+  static Future<bool> kidsPinExists() async =>
+      await _engine<bool>('kidsPinExists') ?? false;
+
+  /// Guarda el PIN del modo chicos. false si no se pudo.
+  static Future<bool> setKidsPin(String pin) async =>
+      await _engine<bool>('setKidsPin', pin) ?? false;
+
+  /// Comprueba el PIN y, si es correcto, lo borra para apagar el modo chicos.
+  /// Devuelve "ok", "sinpin", "incorrecto" o "espera:<segundos>".
+  static Future<String> removeKidsPin(String pin) async =>
+      await _engine<String>('removeKidsPin', pin) ?? 'error';
+
   /// Letra grande (125 %) en todas las páginas.
   static Future<void> setLargeText(bool enabled) =>
       _engine<void>('setLargeText', enabled);
