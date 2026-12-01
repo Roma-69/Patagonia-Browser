@@ -39,7 +39,8 @@ test("en la PC: sesión aparte en memoria, sin historial, sin guardar la sesión
     assert.match(main, /if \(recordar && !pestanaCerrada\.incognito\) pestañasCerradas\.guardar/);
     assert.match(main, /sesion\.clearStorageData\(\)/);
     assert.match(main, /gestorProteccion\?\.agregarSesion\?\.\(sesionIncognito\)/, "anuncios, escudo y cookies también en incógnito");
-    assert.match(main, /gestorDescargas\?\.agregarSesion\?\.\(sesionIncognito\)/, "aviso de descargas y fotos limpias también en incógnito");
+    assert.match(main, /gestorDescargas\?\.agregarSesion\?\.\(sesionIncognito, \{ privada: true \}\)/, "aviso de descargas y fotos limpias también en incógnito");
+    assert.match(main, /gestorDescargas\?\.olvidarPrivadas\?\.\(\)/, "al cerrar el incógnito sus descargas salen de la lista");
     assert.match(main, /prepararSesionPaginas\(sesionIncognito\)/, "permisos, fotos limpias y login de Google también en incógnito");
 });
 
