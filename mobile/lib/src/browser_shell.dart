@@ -1956,7 +1956,8 @@ class _BrowserShellState extends State<BrowserShell>
   Future<void> _importFavorites() async {
     final text = await GeckoEngineInfo.openTextFile();
     if (text == null || !mounted) return;
-    final pages = FavoritosArchivo.leer(text);
+    final leido = FavoritosArchivo.leerConResumen(text);
+    final pages = leido.favoritos;
     if (pages.isEmpty) {
       _showMessage('Ese archivo no tiene favoritos.');
       return;
@@ -1971,10 +1972,15 @@ class _BrowserShellState extends State<BrowserShell>
       }
     });
     if (added > 0) await _savePages('favorites', _favorites);
+    // Mismo aviso en la PC (ui/modules/bookmarks.js).
+    final afuera = leido.sobrantes > 0
+        ? ' Ojo: se pueden importar hasta 20.000 por archivo y '
+              '${leido.sobrantes} quedaron afuera.'
+        : '';
     _showMessage(
       added > 0
-          ? 'Se agregaron $added favoritos.'
-          : 'Esos favoritos ya estaban guardados.',
+          ? 'Se agregaron $added favoritos.$afuera'
+          : 'Esos favoritos ya estaban guardados.$afuera',
     );
   }
 

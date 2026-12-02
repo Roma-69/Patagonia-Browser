@@ -20,6 +20,17 @@ test("la barra de direcciones usa el buscador elegido", t => {
     assert.equal(prepararDireccion("clima Sarmiento"), "https://search.brave.com/search?q=clima%20Sarmiento");
 });
 
+test("versiones y números con punto se buscan, no se abren como sitio", () => {
+    for (const texto of ["v1.4.2", "3.14", "1.2.3", "999.1.1.1", "archivo.2", "yo@correo.com"]) {
+        assert.equal(prepararDireccion(texto), `https://search.brave.com/search?q=${encodeURIComponent(texto)}`, texto);
+    }
+    assert.equal(prepararDireccion("patagonia.com.ar/noticias"), "https://patagonia.com.ar/noticias");
+    assert.equal(prepararDireccion("ñandú.ar"), "https://ñandú.ar");
+    assert.equal(prepararDireccion("192.168.0.1:8080"), "https://192.168.0.1:8080");
+    assert.equal(prepararDireccion("[2001:db8::1]/"), "https://[2001:db8::1]/");
+    assert.equal(prepararDireccion("example.com?q=1"), "https://example.com?q=1");
+});
+
 test("la configuración guarda el buscador y pasa a Brave las de versiones anteriores", () => {
     assert.equal(validarConfiguracion({ inicio: "https://example.com/", restaurar: true }).buscador, "brave");
     assert.equal(validarConfiguracion({ inicio: "https://example.com/", restaurar: true, buscador: "duckduckgo" }).buscador, "duckduckgo");

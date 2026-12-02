@@ -46,7 +46,7 @@ class NavigationInput {
       final address = Uri.tryParse('https://$input');
       if (address != null &&
           address.userInfo.isEmpty &&
-          _looksLikeHost(address.host)) {
+          looksLikeHost(address.host)) {
         return _usesLocalHttp(address.host)
             ? address.replace(scheme: 'http')
             : address;
@@ -55,13 +55,15 @@ class NavigationInput {
     return engine.search(input);
   }
 
-  static bool _looksLikeHost(String host) {
+  static bool looksLikeHost(String host) {
     if (host == 'localhost' || host == '::1') return true;
     if (RegExp(r'^\d+(\.\d+){3}$').hasMatch(host)) {
       return host.split('.').every((part) => int.parse(part) <= 255);
     }
+    // "v1.4.2" o "3.14" son búsquedas, no sitios: un sitio termina en letras
+    // (.com, .ar). Igual que en la PC (src/main/navigation.js).
     return RegExp(
-      r'^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$',
+      r'^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.(?:[a-z]{2,63}|xn--[a-z0-9-]+)$',
       caseSensitive: false,
     ).hasMatch(host);
   }

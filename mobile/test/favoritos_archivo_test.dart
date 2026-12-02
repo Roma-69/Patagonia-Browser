@@ -26,4 +26,18 @@ void main() {
     expect(leidos.map((f) => f.url), ['https://duckduckgo.com/', 'https://www.windguru.cz/']);
     expect(leidos.first.titulo, 'Duck&Go');
   });
+
+  test('5.001 se importan enteros y lo que pasa el tope se avisa', () {
+    List<({String titulo, String url})> lista(int n) => [
+      for (var i = 0; i < n; i++) (titulo: 'F$i', url: 'https://sitio.example/$i'),
+    ];
+    final cinco = FavoritosArchivo.leerConResumen(FavoritosArchivo.exportar(lista(5001)));
+    expect(cinco.favoritos, hasLength(5001));
+    expect(cinco.sobrantes, 0);
+    final demas = FavoritosArchivo.leerConResumen(
+      FavoritosArchivo.exportar(lista(FavoritosArchivo.maximo + 3)),
+    );
+    expect(demas.favoritos, hasLength(FavoritosArchivo.maximo));
+    expect(demas.sobrantes, 3);
+  });
 }

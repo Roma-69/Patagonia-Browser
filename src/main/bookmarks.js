@@ -105,7 +105,7 @@ function registrarFavoritos({ ipcMain, archivo, obtenerVentana, obtenerPestana, 
                     throw new Error("Solicitud de favoritos no autorizada.");
                 }
                 const favoritos = await accion(valor);
-                return { correcto: true, favoritos: favoritos ? [...favoritos] : favoritos, agregados: favoritos?.agregados };
+                return { correcto: true, favoritos: favoritos ? [...favoritos] : favoritos, agregados: favoritos?.agregados, sobrantes: favoritos?.sobrantes };
             } catch (error) {
                 return { correcto: false, error: error.message };
             }
@@ -147,7 +147,8 @@ function registrarFavoritos({ ipcMain, archivo, obtenerVentana, obtenerPestana, 
         if (datos.size > TOPE_ARCHIVO) throw new Error("El archivo es demasiado grande para ser de favoritos.");
         const paginas = leerFavoritos(await sistema.readFile(filePaths[0], "utf8"));
         if (!paginas.length) throw new Error("Ese archivo no tiene favoritos.");
-        return almacen.importar(paginas);
+        const favoritos = await almacen.importar(paginas);
+        return Object.assign(favoritos, { sobrantes: paginas.sobrantes || 0 });
     });
     registrar("abrir-favorito", async id => {
         const favoritos = await almacen.listar();

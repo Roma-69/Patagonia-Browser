@@ -58,6 +58,17 @@ void main() {
       expect(uri.queryParameters['q'], 'clima en Bariloche');
     });
 
+    test('versiones y números con punto se buscan, no se abren', () {
+      for (final input in ['v1.4.2', '3.14', '1.2.3', 'archivo.2']) {
+        final uri = NavigationInput.resolve(input);
+        expect(uri.host, 'search.brave.com', reason: input);
+        expect(uri.queryParameters['q'], input);
+      }
+      expect(NavigationInput.resolve('192.168.0.1').toString(), 'http://192.168.0.1');
+      expect(NavigationInput.resolve('patagonia.com.ar').host, 'patagonia.com.ar');
+      expect(NavigationInput.resolve('xn--and-6ma2c.ar').host, 'xn--and-6ma2c.ar');
+    });
+
     test('DuckDuckGo queda como buscador de respaldo', () {
       final uri = NavigationInput.resolve(
         'clima en Bariloche',

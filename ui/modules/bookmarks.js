@@ -95,6 +95,10 @@
             respuesta.mensaje = respuesta.agregados
                 ? `Se agregaron ${respuesta.agregados} favoritos.`
                 : "Esos favoritos ya estaban guardados.";
+            // Mismo aviso en el celu (browser_shell.dart).
+            if (respuesta.sobrantes > 0) {
+                respuesta.mensaje += ` Ojo: se pueden importar hasta 20.000 por archivo y ${respuesta.sobrantes} quedaron afuera.`;
+            }
         }
         return respuesta;
     }));

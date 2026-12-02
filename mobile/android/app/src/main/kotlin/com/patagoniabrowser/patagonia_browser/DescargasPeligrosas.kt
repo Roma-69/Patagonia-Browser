@@ -58,13 +58,25 @@ object DescargasPeligrosas {
         return sitio in SITIOS_CONFIABLES || sitio.endsWith(".gob.ar")
     }
 
+    /**
+     * El sitio que entrega el archivo (response.uri ya es la dirección final, después de las
+     * redirecciones). Importa de dónde viene el archivo, no la página del enlace. Un blob: o
+     * data: lo arma la propia página. Igual que en la PC.
+     */
+    private fun hostQueEntrega(url: String?, pagina: String?): String {
+        val texto = url?.trim().orEmpty()
+        if (texto.startsWith("blob:", ignoreCase = true)) return hostDe(texto.substring(5))
+        if (texto.isEmpty() || texto.startsWith("data:", ignoreCase = true)) return hostDe(pagina)
+        return hostDe(texto)
+    }
+
     /** null si se puede bajar sin preguntar. */
     fun revisar(nombre: String, url: String?, pagina: String?): Aviso? {
         val extension = extensionPeligrosa(nombre)
         if (extension.isEmpty()) return null
-        val hosts = listOf(hostDe(url), hostDe(pagina)).filter { it.isNotEmpty() }
-        if (hosts.any { sitioConfiable(it) }) return null
-        return Aviso(extension, if (hosts.isEmpty()) "una página sin dirección" else sitioDe(hosts.last()))
+        val host = hostQueEntrega(url, pagina)
+        if (sitioConfiable(host)) return null
+        return Aviso(extension, if (host.isEmpty()) "una página sin dirección" else sitioDe(host))
     }
 
     fun texto(nombre: String, aviso: Aviso) =
