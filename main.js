@@ -1341,7 +1341,9 @@ ipcInterfaz.on("escudo-entrar", () => {
 function confirmarDescargaPeligrosa(item, contenido) {
     const { revisarDescarga, textoAviso } = require("./src/shared/descargasPeligrosas");
     const nombre = item.getFilename();
-    const aviso = revisarDescarga({ nombre, url: item.getURL(), pagina: contenido.getURL() });
+    // La última dirección de la cadena es la que entrega el archivo (después de redirecciones).
+    const cadena = typeof item.getURLChain === "function" ? item.getURLChain() : [];
+    const aviso = revisarDescarga({ nombre, url: cadena.at(-1) || item.getURL(), pagina: contenido.getURL() });
     if (!aviso) return true;
     // Cuadro modal: hasta que la persona elija, la descarga no arranca.
     const respuesta = dialog.showMessageBoxSync(ventanaPrincipal && !ventanaPrincipal.isDestroyed() ? ventanaPrincipal : undefined, {

@@ -51,13 +51,23 @@ function sitioConfiable(host) {
     return SITIOS_CONFIABLES.includes(sitio) || /\.gob\.ar$/.test(sitio);
 }
 
+// El sitio que entrega el archivo (después de las redirecciones). Lo que importa es de dónde
+// viene el archivo, no la página donde estaba el enlace: una página conocida puede tener un
+// enlace a un .exe de cualquier lado. Un blob: o data: lo arma la propia página.
+function hostQueEntrega(url, pagina) {
+    const texto = String(url || "").trim();
+    if (/^blob:/i.test(texto)) return hostDe(texto.slice(5));
+    if (!texto || /^data:/i.test(texto)) return hostDe(pagina);
+    return hostDe(texto);
+}
+
 // null si se puede bajar sin preguntar; si no, los datos para el aviso.
 function revisarDescarga({ nombre, url, pagina }) {
     const extension = extensionPeligrosa(nombre);
     if (!extension) return null;
-    const hosts = [hostDe(url), hostDe(pagina)].filter(Boolean);
-    if (hosts.some(sitioConfiable)) return null;
-    return { extension, sitio: hosts.length ? sitioDe(hosts[hosts.length - 1]) : "una página sin dirección" };
+    const host = hostQueEntrega(url, pagina);
+    if (sitioConfiable(host)) return null;
+    return { extension, sitio: host ? sitioDe(host) : "una página sin dirección" };
 }
 
 function textoAviso({ nombre, extension, sitio }) {
