@@ -46,7 +46,7 @@ class NavigationInput {
       final address = Uri.tryParse('https://$input');
       if (address != null &&
           address.userInfo.isEmpty &&
-          _looksLikeHost(address.host)) {
+          looksLikeHost(address.host)) {
         return _usesLocalHttp(address.host)
             ? address.replace(scheme: 'http')
             : address;
@@ -55,7 +55,7 @@ class NavigationInput {
     return engine.search(input);
   }
 
-  static bool _looksLikeHost(String host) {
+  static bool looksLikeHost(String host) {
     if (host == 'localhost' || host == '::1') return true;
     if (RegExp(r'^\d+(\.\d+){3}$').hasMatch(host)) {
       return host.split('.').every((part) => int.parse(part) <= 255);

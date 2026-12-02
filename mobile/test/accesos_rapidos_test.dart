@@ -17,6 +17,11 @@ void main() {
     expect(a.url, 'https://www.youtube.com/');
     expect(AccesoRapido.crear(' Mi clima ', 'https://windguru.cz/123')!.nombre, 'Mi clima');
     expect(AccesoRapido.crear('x', 'javascript:alert(1)'), isNull);
+    // Texto para buscar no es un acceso (antes quedaba uno al buscador).
+    for (final texto in ['clima Sarmiento', 'v1.4.2', '3.14', 'hola']) {
+      expect(AccesoRapido.crear(null, texto), isNull, reason: texto);
+    }
+    expect(AccesoRapido.crear(null, 'localhost:3000'), isNotNull);
     expect(AccesoRapido.crear('x', 'https://user:clave@sitio.com'), isNull);
     expect(AccesoRapido.crear('x', 'hola mundo'), isNull);
     expect(AccesoRapido.crear('x', 'file:///sdcard/a.png'), isNull);

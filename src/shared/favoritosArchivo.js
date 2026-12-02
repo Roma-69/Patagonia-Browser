@@ -3,7 +3,9 @@
 // también sirve para traer favoritos de otro navegador. El celular usa el mismo formato
 // (mobile/lib/src/favoritos_archivo.dart).
 
-const MAXIMO = 5000;
+// Tope para que un archivo gigante no trabe Patagonia. Si un archivo trae más,
+// se avisa cuántos quedaron afuera (nunca se pierden sin aviso).
+const MAXIMO = 20000;
 
 const escapar = texto => String(texto)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -43,19 +45,21 @@ function exportarFavoritos(lista = []) {
 }
 
 // Devuelve [{ titulo, url }] solo con páginas web válidas, sin repetidas.
+// La lista trae `sobrantes`: cuántos favoritos válidos quedaron afuera por el tope.
 function leerFavoritos(texto) {
     const vistos = new Set();
     const resultado = [];
+    let sobrantes = 0;
     const patron = /<a\s[^>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/a>/gi;
     for (const [, dobles, simples, contenido] of String(texto).matchAll(patron)) {
         const url = urlWeb(desescapar(dobles ?? simples ?? ""));
         if (!url || vistos.has(url)) continue;
         vistos.add(url);
+        if (resultado.length >= MAXIMO) { sobrantes++; continue; }
         const titulo = desescapar(contenido.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim().slice(0, 300);
         resultado.push({ titulo: titulo || new URL(url).hostname, url });
-        if (resultado.length >= MAXIMO) break;
     }
-    return resultado;
+    return Object.defineProperty(resultado, "sobrantes", { value: sobrantes });
 }
 
-module.exports = { exportarFavoritos, leerFavoritos };
+module.exports = { exportarFavoritos, leerFavoritos, MAXIMO_FAVORITOS: MAXIMO };

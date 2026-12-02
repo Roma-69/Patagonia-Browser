@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'navigation_input.dart';
+
 /// Accesos de la pantalla de inicio. No vienen accesos fijos: cada persona
 /// agrega los suyos y Patagonia busca el ícono del sitio una sola vez, sin
 /// cookies, y lo guarda en el teléfono. Igual que la PC (ui/new-tab.js y
@@ -49,7 +51,8 @@ class AccesoRapido {
     if (uri == null ||
         !{'http', 'https'}.contains(uri.scheme) ||
         uri.host.isEmpty ||
-        (!uri.host.contains('.') && uri.host != 'localhost') ||
+        // Tiene que ser un sitio: dos palabras o "v1.4.2" no son un acceso.
+        !NavigationInput.looksLikeHost(uri.host) ||
         uri.userInfo.isNotEmpty) {
       return null;
     }

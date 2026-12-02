@@ -5,7 +5,9 @@
 class FavoritosArchivo {
   const FavoritosArchivo._();
 
-  static const maximo = 5000;
+  /// Tope para que un archivo gigante no trabe Patagonia. Si un archivo trae más,
+  /// se avisa cuántos quedaron afuera (igual que en la PC).
+  static const maximo = 20000;
   static const nombre = 'favoritos-patagonia.html';
 
   static String _escapar(String texto) => texto
@@ -66,23 +68,32 @@ class FavoritosArchivo {
   }
 
   /// Lee un archivo de favoritos: páginas web válidas, sin repetidas.
-  static List<({String titulo, String url})> leer(String texto) {
+  static List<({String titulo, String url})> leer(String texto) =>
+      leerConResumen(texto).favoritos;
+
+  /// Igual que [leer], y además cuántos favoritos válidos quedaron afuera por el tope.
+  static ({List<({String titulo, String url})> favoritos, int sobrantes})
+  leerConResumen(String texto) {
     final patron = RegExp(
       r'''<a\s[^>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)</a>''',
       caseSensitive: false,
     );
     final vistos = <String>{};
     final resultado = <({String titulo, String url})>[];
+    var sobrantes = 0;
     for (final m in patron.allMatches(texto)) {
       final url = urlWeb(_desescapar(m[1] ?? m[2] ?? ''));
       if (url == null || !vistos.add(url)) continue;
+      if (resultado.length >= maximo) {
+        sobrantes++;
+        continue;
+      }
       var titulo = _desescapar(m[3]!.replaceAll(RegExp(r'<[^>]*>'), ''))
           .replaceAll(RegExp(r'\s+'), ' ')
           .trim();
       if (titulo.length > 300) titulo = titulo.substring(0, 300);
       resultado.add((titulo: titulo.isEmpty ? Uri.parse(url).host : titulo, url: url));
-      if (resultado.length >= maximo) break;
     }
-    return resultado;
+    return (favoritos: resultado, sobrantes: sobrantes);
   }
 }

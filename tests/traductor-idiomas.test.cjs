@@ -126,3 +126,14 @@ test("favoritos: el archivo de la PC se lee igual en el otro lado y no duplica",
     assert.equal((await almacen.listar()).length, 2);
     await fsp.rm(dir, { recursive: true, force: true });
 });
+
+test("favoritos: 5.001 se importan enteros y lo que pasa el tope se avisa", () => {
+    const { exportarFavoritos, leerFavoritos, MAXIMO_FAVORITOS } = require("../src/shared/favoritosArchivo");
+    const lista = n => Array.from({ length: n }, (_, i) => ({ titulo: `F${i}`, url: `https://sitio.example/${i}` }));
+    const cinco = leerFavoritos(exportarFavoritos(lista(5001)));
+    assert.equal(cinco.length, 5001);
+    assert.equal(cinco.sobrantes, 0);
+    const demas = leerFavoritos(exportarFavoritos(lista(MAXIMO_FAVORITOS + 3)));
+    assert.equal(demas.length, MAXIMO_FAVORITOS);
+    assert.equal(demas.sobrantes, 3);
+});

@@ -107,3 +107,19 @@ test("no se repite un sitio, se quitan con la cruz y hay lugar para ocho", () =>
         dom.window.close();
     }
 });
+
+test("texto para buscar no se guarda como acceso, con cualquier buscador", () => {
+    const html = fs.readFileSync(path.join(__dirname, "../ui/new-tab.html"), "utf8");
+    for (const buscador of ["brave", "duckduckgo"]) {
+        const dom = new JSDOM(html, { runScripts: "outside-only", url: `https://patagonia.local/inicio?buscador=${buscador}` });
+        try {
+            dom.window.eval(fs.readFileSync(path.join(__dirname, "../ui/new-tab.js"), "utf8"));
+            const api = dom.window.PatagoniaNewTab;
+            for (const texto of ["clima Sarmiento", "v1.4.2", "hola"]) assert.equal(api.normalizarAcceso("", texto), null, `${buscador}: ${texto}`);
+            assert.equal(api.normalizarAcceso("", "duckduckgo.com").url, "https://duckduckgo.com/");
+            assert.equal(api.normalizarAcceso("", "https://duckduckgo.com/?q=clima").url, "https://duckduckgo.com/?q=clima");
+        } finally {
+            dom.window.close();
+        }
+    }
+});

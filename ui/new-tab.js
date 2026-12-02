@@ -53,8 +53,12 @@
     }
 
     // El nombre es opcional: si no se escribe, se usa el del sitio ("youtube.com" → "YouTube").
+    // La dirección tiene que ser un sitio: si es texto para buscar ("clima Sarmiento"),
+    // no se guarda un acceso al buscador.
     function normalizarAcceso(nombre, direccion) {
-        const destino = prepararDireccion(direccion);
+        const texto = String(direccion || "").trim();
+        const destino = prepararDireccion(texto);
+        if (!/^https?:\/\//i.test(texto) && destino.startsWith(BUSQUEDAS[buscador])) return null;
         try {
             const url = new URL(destino);
             if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || !url.hostname) return null;
