@@ -14,7 +14,7 @@
 
 ## GeckoView 159 (motor de Mozilla)
 
-- Dependencia: `org.mozilla.geckoview:geckoview:160.0.20261116130455` (maven.mozilla.org).
+- Dependencia: `org.mozilla.geckoview:geckoview:161.0.20261118180411` (maven.mozilla.org).
 - Autor: Mozilla y colaboradores.
 - Licencia: **Mozilla Public License 2.0**.
 - Código fuente: https://github.com/mozilla-firefox/firefox
