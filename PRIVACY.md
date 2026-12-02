@@ -22,6 +22,7 @@ Todo se puede borrar desde la app (historial) o desde Ajustes de Android → Apl
 - **Modo chicos.** Mientras está prendido, las direcciones de los sitios se resuelven con el DNS familiar de Cloudflare (1.1.1.3), que bloquea sitios para adultos. Cloudflare recibe los nombres de los sitios que se abren (no las páginas ni lo que escribís). Ver la [política de Cloudflare 1.1.1.1](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/). Con el modo chicos apagado no se usa.
 - **Traductor.** Traduce en el teléfono con el motor de Firefox Translations. La primera vez que traducís un idioma, baja ese idioma desde los servidores de Mozilla; el texto de las páginas no sale del teléfono.
 - **Aviso de versión nueva.** Una vez por día consulta la lista pública de versiones en GitHub y, si tocás "Actualizar", baja el APK desde GitHub. Se puede apagar en Configuración.
+- **Íconos de tus accesos del inicio.** Cuando agregás un acceso, Patagonia le pide al sitio su ícono una sola vez, sin cookies ni sesión, y lo guarda en el teléfono. El sitio recibe tu IP, como en cualquier visita.
 - **Tu IA.** Solo abre la IA que elegiste (ChatGPT, Claude, Gemini, etc.) en una pestaña nueva, como un favorito. Patagonia no le manda nada de la página que estás viendo. Patagonia no tiene IA propia.
 
 ## Lo que Patagonia hace en el teléfono, sin internet

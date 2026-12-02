@@ -34,6 +34,8 @@ La integración del motor se puede consultar en [src/main/adblocker.js](src/main
 
 **Escudo contra estafas.** Una vez por día baja listas públicas de páginas peligrosas (malware-filter, en GitLab, GitHub y Cloudflare Pages). La revisión de cada página se hace en la computadora: nunca se manda qué páginas visitás ([src/shared/escudo.js](src/shared/escudo.js)).
 
+**Íconos de tus accesos del inicio.** Cuando agregás un acceso en la pestaña nueva, Patagonia le pide al sitio su ícono una sola vez, desde una sesión aparte sin cookies, y lo guarda en la computadora ([src/main/iconosAccesos.js](src/main/iconosAccesos.js)). El sitio recibe tu IP, como en cualquier visita.
+
 **Modo chicos.** Mientras está prendido, las direcciones de los sitios se resuelven con el DNS familiar de Cloudflare (1.1.1.3), que bloquea sitios para adultos. Cloudflare recibe los nombres de los sitios que se abren (no las páginas ni lo que escribís); ver la [política de Cloudflare 1.1.1.1](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/). Con el modo chicos apagado no se usa.
 
 **Tu IA.** Solo abre la IA que elegiste en una pestaña nueva, como un favorito. Patagonia no le manda nada de la página que estás viendo. Patagonia no tiene IA propia.

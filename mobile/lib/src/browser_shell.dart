@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'accesos_rapidos.dart';
 import 'descargas.dart';
 import 'gecko/gecko_view.dart';
 import 'navigation_input.dart';
@@ -3651,7 +3652,7 @@ class _StartPage extends StatelessWidget {
 
   final ValueChanged<String> onNavigate;
 
-  /// null: sin acceso rápido de WhatsApp (iPhone).
+  /// null: un acceso a WhatsApp Web se abre como página (iPhone).
   final VoidCallback? onWhatsApp;
 
   /// Pestaña de incógnito: se explica qué hace y qué no.
@@ -3780,50 +3781,7 @@ class _StartPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                alignment: WrapAlignment.center,
-                children: [
-                  _QuickLink(
-                    icon: Icons.g_mobiledata,
-                    label: 'Google',
-                    color: const Color(0xFF4285F4),
-                    onTap: () => onNavigate('https://www.google.com'),
-                  ),
-                  _QuickLink(
-                    icon: Icons.play_arrow_rounded,
-                    label: 'YouTube',
-                    color: const Color(0xFFFF2D2D),
-                    onTap: () => onNavigate('https://www.youtube.com'),
-                  ),
-                  _QuickLink(
-                    icon: Icons.menu_book_outlined,
-                    label: 'Wikipedia',
-                    color: Colors.white,
-                    onTap: () => onNavigate('https://es.wikipedia.org'),
-                  ),
-                  _QuickLink(
-                    icon: Icons.mail_outline,
-                    label: 'Gmail',
-                    color: const Color(0xFFEA4335),
-                    onTap: () => onNavigate('https://mail.google.com'),
-                  ),
-                  if (onWhatsApp != null)
-                    _QuickLink(
-                      icon: Icons.chat_outlined,
-                      label: 'WhatsApp',
-                      color: const Color(0xFF25D366),
-                      onTap: onWhatsApp!,
-                    ),
-                  _QuickLink(
-                    icon: Icons.air,
-                    label: 'Windguru',
-                    color: const Color(0xFF7FD3FF),
-                    onTap: () => onNavigate('https://www.windguru.cz'),
-                  ),
-                ],
-              ),
+              AccesosRapidos(onNavigate: onNavigate, onWhatsApp: onWhatsApp),
               if (update != null && onUpdate != null) ...[
                 const SizedBox(height: 24),
                 Material(
@@ -3889,49 +3847,6 @@ class _StartPage extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickLink extends StatelessWidget {
-  const _QuickLink({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Abrir $label',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          width: 76,
-          padding: const EdgeInsets.symmetric(vertical: 13),
-          decoration: BoxDecoration(
-            color: const Color(0xD9132D42),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0x557F9AAF)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: color, size: 32),
-              const SizedBox(height: 7),
-              Text(label, style: const TextStyle(fontSize: 12)),
             ],
           ),
         ),
