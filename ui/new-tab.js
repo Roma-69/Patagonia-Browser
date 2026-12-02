@@ -2,7 +2,7 @@
     "use strict";
 
     const CLAVE_ACCESOS = "patagonia-accesos-rapidos-v1";
-    const MAXIMO_ACCESOS = 4;
+    const MAXIMO_ACCESOS = 8;
     // Igual que src/shared/buscadores.js: Brave por defecto, DuckDuckGo de respaldo.
     const BUSQUEDAS = {
         brave: "https://search.brave.com/search?q=",
@@ -30,30 +30,57 @@
         return `https://${texto}`;
     }
 
+    // Mismos nombres en el celu (mobile/lib/src/accesos_rapidos.dart).
+    const NOMBRES_CONOCIDOS = {
+        youtube: "YouTube", whatsapp: "WhatsApp", github: "GitHub", linkedin: "LinkedIn", chatgpt: "ChatGPT",
+        mercadolibre: "Mercado Libre", mercadopago: "Mercado Pago", tiktok: "TikTok"
+    };
+
+    function nombreDesdeDireccion(url) {
+        const sitio = url.hostname.replace(/^(?:www|web|m|mobile)\./i, "").split(".")[0] || url.hostname;
+        const conocido = NOMBRES_CONOCIDOS[sitio.toLowerCase()];
+        return (conocido || sitio.charAt(0).toLocaleUpperCase("es") + sitio.slice(1)).slice(0, 24);
+    }
+
+    // El nombre es opcional: si no se escribe, se usa el del sitio ("youtube.com" → "YouTube").
     function normalizarAcceso(nombre, direccion) {
-        const etiqueta = String(nombre || "").trim().slice(0, 24);
         const destino = prepararDireccion(direccion);
         try {
             const url = new URL(destino);
-            if (!etiqueta || !["http:", "https:"].includes(url.protocol) || url.username || url.password) return null;
+            if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || !url.hostname) return null;
+            const etiqueta = String(nombre || "").trim().slice(0, 24) || nombreDesdeDireccion(url);
             return { nombre: etiqueta, url: url.href };
         } catch {
             return null;
         }
     }
 
+    // Solo se aceptan íconos guardados como imagen (data:image/...), nunca una dirección externa:
+    // así abrir una pestaña nueva no se conecta con ningún sitio.
+    function iconoValido(icono) {
+        return typeof icono === "string" && icono.length <= 400000 &&
+            /^data:image\/(?:png|jpeg|gif|webp|x-icon|svg\+xml);base64,[a-z0-9+/=]+$/i.test(icono) ? icono : "";
+    }
+
     function leerAccesos() {
         try {
             const datos = JSON.parse(localStorage.getItem(CLAVE_ACCESOS) || "[]");
             if (!Array.isArray(datos)) return [];
-            return datos.map(dato => normalizarAcceso(dato?.nombre, dato?.url)).filter(Boolean).slice(0, MAXIMO_ACCESOS);
+            return datos.map(dato => {
+                const acceso = normalizarAcceso(dato?.nombre, dato?.url);
+                if (!acceso) return null;
+                const icono = iconoValido(dato.icono);
+                if (icono) acceso.icono = icono;
+                if (Number.isFinite(dato.iconoIntentado)) acceso.iconoIntentado = dato.iconoIntentado;
+                return acceso;
+            }).filter(Boolean).slice(0, MAXIMO_ACCESOS);
         } catch {
             return [];
         }
     }
 
-    function guardarAccesos(accesos) {
-        localStorage.setItem(CLAVE_ACCESOS, JSON.stringify(accesos.slice(0, MAXIMO_ACCESOS)));
+    function guardarAccesos(lista) {
+        localStorage.setItem(CLAVE_ACCESOS, JSON.stringify(lista.slice(0, MAXIMO_ACCESOS)));
     }
 
     const formularioBusqueda = document.getElementById("busquedaPrincipal");
@@ -66,46 +93,127 @@
     const urlAcceso = document.getElementById("urlAcceso");
     const errorAcceso = document.getElementById("errorAcceso");
     const estadoAccesos = document.getElementById("estadoAccesos");
+    const pistaAccesos = document.getElementById("pistaAccesos");
     let accesos = leerAccesos();
 
     function inicial(nombre) {
         return [...nombre.trim()][0]?.toLocaleUpperCase("es") || "↗";
     }
 
-    function crearAcceso(acceso, indice) {
+    // Color fijo por sitio para la letra, mientras no hay ícono.
+    function colorDe(texto) {
+        let suma = 0;
+        for (const letra of texto) suma = (suma * 31 + letra.codePointAt(0)) % 360;
+        return `hsl(${suma} 45% 40%)`;
+    }
+
+    function ponerLetra(icono, acceso) {
+        icono.textContent = inicial(acceso.nombre);
+        icono.classList.add("con-letra");
+        icono.style.setProperty("--color-letra", colorDe(new URL(acceso.url).hostname));
+    }
+
+    function quitarAcceso(acceso) {
+        const actuales = leerAccesos();
+        const posicion = actuales.findIndex(dato => dato.url === acceso.url && dato.nombre === acceso.nombre);
+        if (posicion === -1) { accesos = actuales; renderizarAccesos(); return; }
+        actuales.splice(posicion, 1);
+        try {
+            guardarAccesos(actuales);
+            accesos = actuales;
+            estadoAccesos.textContent = `Se quitó "${acceso.nombre}".`;
+            renderizarAccesos();
+            botonAgregar.focus();
+        } catch { estadoAccesos.textContent = "No se pudo guardar el cambio. El acceso sigue disponible."; }
+    }
+
+    function crearAcceso(acceso) {
+        const caja = document.createElement("div");
+        caja.className = "acceso-personalizado";
+
         const enlace = document.createElement("a");
-        enlace.className = "acceso-rapido acceso-personalizado";
+        enlace.className = "acceso-rapido";
         enlace.href = acceso.url;
-        enlace.title = `${acceso.nombre} · Clic derecho para quitar`;
+        enlace.title = `${acceso.nombre}\n${acceso.url}`;
 
         const icono = document.createElement("span");
         icono.className = "icono-acceso";
         icono.setAttribute("aria-hidden", "true");
-        icono.textContent = inicial(acceso.nombre);
+        if (acceso.icono) {
+            const imagen = document.createElement("img");
+            imagen.alt = "";
+            imagen.src = acceso.icono;
+            imagen.addEventListener("error", () => {
+                imagen.remove();
+                ponerLetra(icono, acceso);
+            });
+            icono.append(imagen);
+        } else {
+            ponerLetra(icono, acceso);
+        }
 
         const etiqueta = document.createElement("span");
+        etiqueta.className = "nombre-acceso";
         etiqueta.textContent = acceso.nombre;
         enlace.append(icono, etiqueta);
         enlace.addEventListener("contextmenu", evento => {
             evento.preventDefault();
-            const actuales = leerAccesos();
-            const posicion = actuales.findIndex(dato => dato.url === acceso.url && dato.nombre === acceso.nombre);
-            if (posicion === -1) { accesos = actuales; renderizarAccesos(); return; }
-            actuales.splice(posicion, 1);
-            try {
-                guardarAccesos(actuales);
-                accesos = actuales;
-                estadoAccesos.textContent = "Acceso eliminado.";
-                renderizarAccesos();
-            } catch { estadoAccesos.textContent = "No se pudo guardar el cambio. El acceso sigue disponible."; }
+            quitarAcceso(acceso);
         });
-        return enlace;
+
+        const quitar = document.createElement("button");
+        quitar.type = "button";
+        quitar.className = "quitar-acceso";
+        quitar.setAttribute("aria-label", `Quitar ${acceso.nombre}`);
+        quitar.title = "Quitar";
+        quitar.textContent = "×";
+        quitar.addEventListener("click", () => quitarAcceso(acceso));
+
+        caja.append(enlace, quitar);
+        return caja;
     }
 
     function renderizarAccesos() {
         contenedor.querySelectorAll(".acceso-personalizado").forEach(elemento => elemento.remove());
-        accesos.forEach((acceso, indice) => contenedor.insertBefore(crearAcceso(acceso, indice), botonAgregar));
+        accesos.forEach(acceso => contenedor.insertBefore(crearAcceso(acceso), botonAgregar));
         botonAgregar.hidden = accesos.length >= MAXIMO_ACCESOS;
+        pistaAccesos.hidden = accesos.length > 0;
+    }
+
+    // Lo usa Patagonia (el proceso principal) para completar los íconos. Las páginas web no lo
+    // pueden usar: esta pestaña es un archivo propio y Patagonia revisa la dirección antes de llamar.
+    function accesosSinIcono(reintentarMs, ahora) {
+        return leerAccesos()
+            .filter(acceso => !acceso.icono && !(acceso.iconoIntentado > ahora - reintentarMs))
+            .map(acceso => acceso.url);
+    }
+
+    function ponerIcono(direccion, icono, ahora) {
+        const actuales = leerAccesos();
+        const valido = iconoValido(icono);
+        let cambio = false;
+        for (const acceso of actuales) {
+            if (acceso.url !== direccion || acceso.icono) continue;
+            if (valido) acceso.icono = valido;
+            else acceso.iconoIntentado = ahora;
+            cambio = true;
+        }
+        if (!cambio) return false;
+        try {
+            guardarAccesos(actuales);
+        } catch {
+            return false;
+        }
+        accesos = actuales;
+        renderizarAccesos();
+        return true;
+    }
+
+    // Avisa a Patagonia que hay un acceso nuevo sin ícono (cambia solo la parte después de "#").
+    function pedirIconos() {
+        try {
+            history.replaceState(history.state, "", `${location.pathname}${location.search}#iconos-${Date.now()}`);
+        } catch { /* el ícono se busca la próxima vez que se abra una pestaña nueva */ }
     }
 
     formularioBusqueda.addEventListener("submit", evento => {
@@ -118,7 +226,7 @@
         errorAcceso.textContent = "";
         formularioAcceso.reset();
         dialogo.showModal();
-        nombreAcceso.focus();
+        urlAcceso.focus();
     });
 
     function cerrarDialogo() { dialogo.close(); }
@@ -128,23 +236,28 @@
     formularioAcceso.addEventListener("submit", evento => {
         evento.preventDefault();
         const acceso = normalizarAcceso(nombreAcceso.value, urlAcceso.value);
-        if (!acceso) {
-            errorAcceso.textContent = "Escribí un nombre y una dirección web válida.";
+        if (!acceso || !String(urlAcceso.value).trim()) {
+            errorAcceso.textContent = "Escribí una dirección web, por ejemplo youtube.com.";
             return;
         }
         const actuales = leerAccesos();
         if (actuales.length >= MAXIMO_ACCESOS) {
-            errorAcceso.textContent = "Ya hay cuatro accesos. Quitá uno antes de agregar otro.";
+            errorAcceso.textContent = `Ya tenés ${MAXIMO_ACCESOS} accesos. Quitá uno antes de agregar otro.`;
             accesos = actuales;
             renderizarAccesos();
+            return;
+        }
+        if (actuales.some(dato => dato.url === acceso.url)) {
+            errorAcceso.textContent = "Ese sitio ya está en tus accesos.";
             return;
         }
         try {
             guardarAccesos([...actuales, acceso]);
             accesos = [...actuales, acceso];
-            estadoAccesos.textContent = "Acceso guardado.";
+            estadoAccesos.textContent = `Se agregó "${acceso.nombre}".`;
             renderizarAccesos();
             cerrarDialogo();
+            pedirIconos();
         } catch { errorAcceso.textContent = "No se pudo guardar el acceso. Volvé a intentarlo."; }
     });
 
@@ -164,6 +277,6 @@
         }
     } catch { /* sin aviso */ }
 
-    window.PatagoniaNewTab = { prepararDireccion, normalizarAcceso };
+    window.PatagoniaNewTab = { prepararDireccion, normalizarAcceso, accesosSinIcono, ponerIcono };
     renderizarAccesos();
 })();

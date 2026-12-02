@@ -48,6 +48,7 @@ Patagonia es **un solo navegador** en dos equipos. La regla es simple:
 | Seguir donde lo dejaste (recuperar pestañas al volver a abrir) | ✅ 1.4.1: cerrar la última pestaña cierra Patagonia como la X y guarda la sesión | ✅ 1.4.1: se guardan al salir de la app (hasta 15); Configuración → "Recuperar pestañas al abrir Patagonia" | En Android cerrar la última pestaña deja el inicio y no cierra la app (así funcionan las apps en Android). Incógnito nunca se guarda en ninguno de los dos |
 | Sonido de viento al buscar (con tilde para apagarlo) | ✅ 1.4.1 barra y cuadro del inicio | ✅ 1.4.1 barra y cuadro del inicio | Mismo archivo (`assets/sonidos/viento.ogg` = `res/raw/viento.ogg`); no suena al abrir una dirección |
 | Traductor como ícono en la barra de direcciones | ✅ 1.4.0 menú del ícono 文A | ✅ 1.4.0 hoja del ícono | |
+| Accesos del inicio (cada uno agrega los suyos, con el ícono del sitio) | ✅ 1.4.2: hasta 8, botón Agregar, ✕ para quitar; ícono buscado sin cookies por el proceso principal (`src/main/iconosAccesos.js`) | ✅ 1.4.2: hasta 8, botón Agregar, mantener apretado para quitar (`mobile/lib/src/accesos_rapidos.dart`) | Sin accesos de fábrica. El ícono se busca una vez y se guarda en el equipo; en el celu no se usan íconos SVG (se ve la inicial). En el celu un acceso a web.whatsapp.com abre la app de WhatsApp |
 | Tu IA (abre la IA de cada persona; reemplaza a "Patagonia AI") | ✅ 1.4.1 tarjeta en el Centro de privacidad | ✅ 1.4.1 botón ✨ arriba, Menú y Configuración | Misma lista (`src/shared/tuIA.js` = `mobile/lib/src/tu_ia.dart`). No lee la página ni le manda nada a la IA |
 
 ## Lista de prueba antes de publicar
@@ -58,6 +59,7 @@ Hacerla **en la PC y en el celular** con la versión que se va a publicar:
 - [ ] Entrar a la cuenta de Google y abrir **Gmail**.
 - [ ] **YouTube**: un video sin anuncios (en la PC, el **primer** video después de abrir Patagonia, entrando desde el inicio); en el celu, sigue sonando con la pantalla apagada y al pasar a otra pestaña.
 - [ ] **WhatsApp Web** (PC) / acceso a WhatsApp (celu).
+- [ ] **Accesos del inicio**: agregar `youtube.com` sin nombre → aparece "YouTube" y al rato su ícono; abrirlo; quitarlo (PC: ✕; celu: mantener apretado).
 - [ ] **Google Meet**: se ve y se escucha (en la PC, también "Presentar ahora").
 - [ ] **Traductor**: una página en inglés y una en portugués; "Mostrar original".
 - [ ] **Buscador**: escribir algo en la barra → abre Brave Search. Cambiar a DuckDuckGo en Configuración → la próxima búsqueda va a DuckDuckGo. Volver a Brave.

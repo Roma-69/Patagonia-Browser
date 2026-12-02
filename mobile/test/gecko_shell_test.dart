@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patagonia_browser/main.dart';
+import 'package:patagonia_browser/src/accesos_rapidos.dart';
 import 'package:patagonia_browser/src/browser_shell.dart';
 import 'package:patagonia_browser/src/gecko/gecko_view.dart';
 import 'package:patagonia_browser/src/update_check.dart';
@@ -939,8 +940,45 @@ void main() {
     expect(find.textContaining('Hay una versión nueva'), findsNothing);
   });
 
-  testWidgets('accesos rápidos de WhatsApp y Windguru', (tester) async {
+  testWidgets('el inicio no trae accesos fijos: se agregan y se abren', (tester) async {
     SharedPreferences.setMockInitialValues({});
+    final pedidos = <Uri>[];
+    IconosDeSitios.debugDescargar = (url) async {
+      pedidos.add(url);
+      return null;
+    };
+    addTearDown(() => IconosDeSitios.debugDescargar = null);
+    gecko.install(tester);
+    await tester.pumpWidget(const PatagoniaBrowserApp());
+    await tester.pumpAndSettle();
+    for (final fijo in ['Google', 'YouTube', 'Wikipedia', 'Gmail', 'WhatsApp', 'Windguru']) {
+      expect(find.text(fijo), findsNothing);
+    }
+    expect(find.textContaining('Agregá los sitios que más usás'), findsOneWidget);
+
+    Future<void> agregar(String direccion, {String nombre = ''}) async {
+      await tester.ensureVisible(find.byKey(const ValueKey('agregar-acceso')));
+      await tester.tap(find.byKey(const ValueKey('agregar-acceso')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('direccion-acceso')), direccion);
+      await tester.enterText(find.byKey(const ValueKey('nombre-acceso')), nombre);
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+    }
+
+    await agregar('windguru.cz');
+    expect(find.text('Windguru'), findsOneWidget);
+    expect(find.text('W'), findsOneWidget);
+    expect(pedidos.first, Uri.parse('https://windguru.cz/'));
+    await tester.tap(find.text('Windguru'));
+    await tester.pumpAndSettle();
+    expect(gecko.views[gecko.lastId]!['url'], 'https://windguru.cz/');
+  });
+
+  testWidgets('un acceso a WhatsApp Web abre la app; con toque largo se quita', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      AccesoRapido.clave: '[{"nombre":"WhatsApp","url":"https://web.whatsapp.com/","iconoIntentado":${DateTime.now().millisecondsSinceEpoch}}]',
+    });
     gecko.install(tester);
     await tester.pumpWidget(const PatagoniaBrowserApp());
     await tester.pumpAndSettle();
@@ -951,10 +989,13 @@ void main() {
       find.text('No encontramos WhatsApp instalado en este teléfono.'),
       findsOneWidget,
     );
-    await tester.ensureVisible(find.text('Windguru'));
-    await tester.tap(find.text('Windguru'));
+    await tester.longPress(find.text('WhatsApp'));
     await tester.pumpAndSettle();
-    expect(gecko.views[gecko.lastId]!['url'], 'https://www.windguru.cz');
+    await tester.tap(find.text('Quitar'));
+    await tester.pumpAndSettle();
+    expect(find.text('WhatsApp'), findsNothing);
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getString(AccesoRapido.clave), '[]');
   });
 
   testWidgets('buscar hace sonar el viento; abrir una dirección no', (tester) async {

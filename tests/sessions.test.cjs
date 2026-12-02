@@ -278,6 +278,7 @@ for (const restaurar of [true, false]) test(`main startup respects restore=${res
         if (nombre.endsWith("/bookmarks")) return require("../src/main/bookmarks");
         if (nombre.endsWith("/loadErrors")) return { registrarErroresCarga: () => {} };
         if (nombre.endsWith("/webApps")) return require("../src/main/webApps");
+        if (nombre.endsWith("/iconosAccesos")) return require("../src/main/iconosAccesos");
         if (nombre.endsWith("/contextMenu")) return require("../src/main/contextMenu");
         if (nombre.endsWith("/buscadores")) return require("../src/shared/buscadores");
         if (nombre.endsWith("/defaultBrowser")) return require("../src/main/defaultBrowser");

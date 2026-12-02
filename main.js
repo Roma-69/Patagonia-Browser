@@ -97,6 +97,7 @@ const {
 } = require("jsdom");
 
 const { resolverIA } = require("./src/shared/tuIA");
+const { crearCompletadorIconos } = require("./src/main/iconosAccesos");
 
 let ventanaPrincipal;
 let pestanas = [];
@@ -211,6 +212,13 @@ const enlacesExternos = crearEnlacesExternos({
     shell,
     dialog,
     obtenerVentana: () => ventanaPrincipal
+});
+
+// Íconos de los accesos rápidos: se buscan una sola vez, en una sesión aparte y sin cookies.
+let sesionIconos = null;
+const iconosAccesos = crearCompletadorIconos({
+    urlNuevaPestana: URL_NUEVA_PESTANA,
+    pedir: (url, opciones) => (sesionIconos ??= session.fromPartition("patagonia-iconos-accesos", { cache: false })).fetch(url, opciones)
 });
 
 function esNuevaPestanaPatagonia(url) {
@@ -759,6 +767,13 @@ function crearPestana(
             enviarPestanas();
         }
     );
+
+    const completarIconos = () => {
+        if (esNuevaPestanaPatagonia(vista.webContents.getURL())) iconosAccesos.completar(vista.webContents).catch(() => {});
+    };
+    vista.webContents.on("did-finish-load", completarIconos);
+    // La pestaña nueva cambia a "#iconos" cuando la persona agrega un acceso.
+    vista.webContents.on("did-navigate-in-page", completarIconos);
 
     vista.webContents.on(
         "page-favicon-updated",
