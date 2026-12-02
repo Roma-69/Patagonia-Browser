@@ -17,6 +17,16 @@
         }
     })();
 
+    // Igual que src/main/navigation.js: "v1.4.2" o "3.14" son búsquedas, no sitios.
+    function pareceSitio(texto) {
+        if (/^\[[0-9a-f:.]+\](?::\d{1,5})?(?:[/?#]|$)/i.test(texto)) return true;
+        const anfitrion = /^([^/?#:\s@]+)(?::\d{1,5})?(?:[/?#]|$)/.exec(texto)?.[1];
+        if (!anfitrion) return false;
+        if (/^\d+(?:\.\d+){3}$/.test(anfitrion)) return anfitrion.split(".").every(parte => Number(parte) <= 255);
+        const partes = anfitrion.split(".");
+        return partes.length >= 2 && partes.every(Boolean) && /^(?:\p{L}{2,63}|xn--[a-z0-9-]+)$/iu.test(partes.at(-1));
+    }
+
     function prepararDireccion(valor) {
         const texto = String(valor || "").trim();
         if (!texto) return "";
@@ -24,7 +34,7 @@
         if (/^(?:localhost|(?:[a-z0-9-]+\.)+localhost|127(?:\.\d{1,3}){3}|\[::1\])(?::\d{1,5})?(?:[/?#][^\s]*)?$/i.test(texto)) {
             return `http://${texto}`;
         }
-        if (texto.includes(" ") || !texto.includes(".")) {
+        if (!pareceSitio(texto)) {
             return BUSQUEDAS[buscador] + encodeURIComponent(texto);
         }
         return `https://${texto}`;

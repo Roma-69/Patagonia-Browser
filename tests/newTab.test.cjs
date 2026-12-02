@@ -16,6 +16,8 @@ test("new tab prepares searches, web addresses and safe custom shortcuts", () =>
         assert.equal(api.prepararDireccion("montañas de la patagonia"), "https://search.brave.com/search?q=monta%C3%B1as%20de%20la%20patagonia");
         assert.equal(api.prepararDireccion("example.com"), "https://example.com");
         assert.equal(api.prepararDireccion("localhost:3000"), "http://localhost:3000");
+        assert.equal(api.prepararDireccion("v1.4.2"), "https://search.brave.com/search?q=v1.4.2");
+        assert.equal(api.prepararDireccion("3.14"), "https://search.brave.com/search?q=3.14");
         assert.deepEqual(
             { ...api.normalizarAcceso(" Ejemplo ", "example.com") },
             { nombre: "Ejemplo", url: "https://example.com/" }

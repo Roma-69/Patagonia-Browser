@@ -60,8 +60,10 @@ class NavigationInput {
     if (RegExp(r'^\d+(\.\d+){3}$').hasMatch(host)) {
       return host.split('.').every((part) => int.parse(part) <= 255);
     }
+    // "v1.4.2" o "3.14" son búsquedas, no sitios: un sitio termina en letras
+    // (.com, .ar). Igual que en la PC (src/main/navigation.js).
     return RegExp(
-      r'^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$',
+      r'^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.(?:[a-z]{2,63}|xn--[a-z0-9-]+)$',
       caseSensitive: false,
     ).hasMatch(host);
   }

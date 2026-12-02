@@ -26,6 +26,7 @@ Versión de seguridad, para PC y Android con el mismo número.
 ### Corregido
 
 - **PC — incógnito:** al cerrar la última pestaña de incógnito, sus descargas salen del panel de descargas, igual que en el celu. El archivo bajado queda en tu carpeta, como en cualquier navegador.
+- **Barra de direcciones (PC y celu):** si escribías algo con números y puntos, como `v1.4.2` o `3.14`, Patagonia lo tomaba como un sitio y te llevaba a una dirección rota (con `3.14` hasta armaba una IP), y la búsqueda se perdía. Ahora eso se busca. Un sitio se reconoce porque termina en letras (`.com`, `.ar`) o es una IP completa, como `192.168.0.1`. Lo mismo vale para el buscador de la pestaña nueva de la PC.
 - **Celular — actualización:** si la descarga de la versión nueva se cortaba justo al final, el APK quedaba incompleto y Android decía "error al analizar el paquete" cada vez. Ahora Patagonia se da cuenta y la vuelve a bajar.
 - **Políticas de privacidad al día** (PC y celu). La del celu hablaba de iPhone y la de la PC todavía mencionaba el resumen de "Patagonia AI". Ahora cuentan todo lo que hace Patagonia hoy, incluido algo que había que decir: con el modo chicos prendido, los nombres de los sitios se consultan al DNS familiar de Cloudflare (así bloquea lo de adultos).
 
