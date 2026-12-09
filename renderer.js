@@ -151,8 +151,25 @@ window.addEventListener("historial-abierto", () => {
     actualizarBarraDireccion();
 });
 
+// La barra recuerda los sitios visitados (ui/modules/autocompletar.js).
+let sitiosRecordados = [];
+let completado = null;
+
+function cargarSitiosRecordados() {
+    const api = window.PatagoniaAutocompletar;
+    if (!api || typeof window.patagonia.listarHistorial !== "function") return;
+    Promise.resolve(window.patagonia.listarHistorial())
+        .then(respuesta => {
+            if (respuesta && respuesta.correcto) sitiosRecordados = api.sitiosDe(respuesta.historial);
+        })
+        .catch(() => {});
+}
+
 function navegar() {
-    const direccion = barraDireccion.value.trim();
+    const direccion = completado && barraDireccion.value === completado.texto
+        ? completado.url
+        : barraDireccion.value.trim();
+    completado = null;
 
     if (!direccion) {
         return;
@@ -335,7 +352,18 @@ botonCerrarSidebar.addEventListener("click", () => {
     if (sidebar.classList.contains("abierta")) window.patagonia.alternarBarraLateral();
 });
 
-barraDireccion.addEventListener("input", () => {
+barraDireccion.addEventListener("input", (evento) => {
+    completado = null;
+    const api = window.PatagoniaAutocompletar;
+    const escrito = barraDireccion.value;
+    // Completa solo al escribir letras al final; al borrar o pegar, no.
+    if (api && evento.inputType === "insertText" && barraDireccion.selectionStart === escrito.length) {
+        completado = api.completar(escrito, sitiosRecordados);
+        if (completado) {
+            barraDireccion.value = completado.texto;
+            barraDireccion.setSelectionRange(escrito.length, completado.texto.length);
+        }
+    }
     direccionPendiente = barraDireccion.value;
 });
 
@@ -343,6 +371,7 @@ barraDireccion.addEventListener(
     "focus",
     () => {
         editandoDireccion = true;
+        cargarSitiosRecordados();
 
         actualizarBarraDireccion();
         barraDireccion.select();
@@ -366,6 +395,7 @@ barraDireccion.addEventListener(
         }
 
         if (evento.key === "Escape") {
+            completado = null;
             direccionPendiente = null;
             barraDireccion.blur();
         }

@@ -9,6 +9,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'accesos_rapidos.dart';
+import 'autocompletar_direccion.dart';
 import 'descargas.dart';
 import 'gecko/gecko_view.dart';
 import 'navigation_input.dart';
@@ -62,6 +63,10 @@ class _BrowserShellState extends State<BrowserShell>
   final List<_BrowserTab> _tabs = [];
   final List<_SavedPage> _favorites = [];
   final List<_SavedPage> _history = [];
+
+  /// La barra recuerda los sitios visitados (autocompletar_direccion.dart).
+  String _escrito = '';
+  Completado? _completado;
 
   /// Menú → Descargas (solo Android): la lista la lleva el motor y avisa cada cambio.
   final ValueNotifier<List<Descarga>> _downloads = ValueNotifier(const []);
@@ -373,7 +378,34 @@ class _BrowserShellState extends State<BrowserShell>
     _address.text = _current.url?.toString() ?? '';
   }
 
+  /// Completa solo al escribir letras al final (algunos teclados mandan varias
+  /// juntas); al borrar, no.
+  void _completarDireccion(String value) {
+    final escribio = value.length > _escrito.length &&
+        value.startsWith(_escrito) &&
+        _address.selection.isCollapsed &&
+        _address.selection.end == value.length;
+    _escrito = value;
+    _completado = escribio
+        ? AutocompletarDireccion.completar(
+            value,
+            AutocompletarDireccion.sitiosDe(_history.map((item) => item.url)),
+          )
+        : null;
+    final completado = _completado;
+    if (completado == null) return;
+    _address.value = TextEditingValue(
+      text: completado.texto,
+      selection: TextSelection(
+        baseOffset: value.length,
+        extentOffset: completado.texto.length,
+      ),
+    );
+  }
+
   Future<void> _navigate(String value) async {
+    _escrito = '';
+    _completado = null;
     final uri = NavigationInput.resolve(value, engine: _searchEngine);
     // Ráfaga de viento solo si se buscó algo (no al abrir una dirección).
     final typed = value.trim();
@@ -1118,11 +1150,19 @@ class _BrowserShellState extends State<BrowserShell>
                       keyboardType: TextInputType.url,
                       autocorrect: false,
                       enableSuggestions: false,
-                      onSubmitted: _navigate,
-                      onTap: () => _address.selection = TextSelection(
-                        baseOffset: 0,
-                        extentOffset: _address.text.length,
+                      onChanged: _completarDireccion,
+                      onSubmitted: (value) => _navigate(
+                        _completado != null && value == _completado!.texto
+                            ? _completado!.url
+                            : value,
                       ),
+                      onTap: () {
+                        _escrito = '';
+                        _address.selection = TextSelection(
+                          baseOffset: 0,
+                          extentOffset: _address.text.length,
+                        );
+                      },
                       decoration: InputDecoration(
                         border: InputBorder.none,
                         hintText: 'Buscar o escribir una dirección',

@@ -1,7 +1,7 @@
 {
   "name": "patagonia-browser",
   "productName": "Patagonia Browser",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Navegador de escritorio rápido, privado y sencillo.",
   "main": "bootstrap.js",
   "scripts": {

@@ -220,6 +220,29 @@ void main() {
     expect(find.text('Clima'), findsOneWidget);
   });
 
+  testWidgets('la barra recuerda los sitios visitados aunque se cierre la app', (
+    tester,
+  ) async {
+    // Historial guardado de antes (como si se hubiera cerrado Patagonia).
+    SharedPreferences.setMockInitialValues({
+      'history': ['{"title":"Clima","url":"http://clima.com/hoy"}'],
+    });
+    gecko.install(tester);
+    await tester.pumpWidget(const PatagoniaBrowserApp());
+    await tester.pumpAndSettle();
+    final barra = find.byType(TextField).first;
+    await tester.enterText(barra, 'cl');
+    await tester.pump();
+    final controller = tester.widget<TextField>(barra).controller!;
+    expect(controller.text, 'clima.com');
+    expect(controller.selection.start, 2);
+    expect(controller.selection.end, 'clima.com'.length);
+    await tester.testTextInput.receiveAction(TextInputAction.go);
+    await tester.pumpAndSettle();
+    // Abre el sitio como se visitó (acá, con http).
+    expect(gecko.views[gecko.lastId]!['url'], 'http://clima.com/');
+  });
+
   testWidgets('atrás, adelante, recargar y el botón Atrás del teléfono', (
     tester,
   ) async {

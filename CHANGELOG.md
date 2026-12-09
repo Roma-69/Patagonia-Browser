@@ -6,6 +6,14 @@ El formato está inspirado en "Keep a Changelog" y el proyecto seguirá Versiona
 
 ---
 
+## [1.4.3] - Sin publicar (en prueba)
+
+### Agregado
+
+- ⌨️ **La barra de direcciones recuerda los sitios que visitaste (PC y celu).** Escribís las primeras letras, por ejemplo `you`, y Patagonia completa `youtube.com` sola, aunque hayas cerrado el navegador. Para entrar, tocá Enter (en el celu, Ir). Si querías otra cosa, seguí escribiendo y se reemplaza, o borrá la parte marcada. Primero sugiere los sitios que más usás. Sale del historial guardado en tu equipo: nada viaja por internet, y si borrás el historial, la barra se olvida de esos sitios.
+
+---
+
 ## [1.4.2] - Publicada el 02/12/2026 (PC y Android)
 
 Versión de seguridad, para PC y Android con el mismo número.

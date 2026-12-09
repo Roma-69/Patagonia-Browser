@@ -49,6 +49,7 @@ Patagonia es **un solo navegador** en dos equipos. La regla es simple:
 | Sonido de viento al buscar (con tilde para apagarlo) | ✅ 1.4.1 barra y cuadro del inicio | ✅ 1.4.1 barra y cuadro del inicio | Mismo archivo (`assets/sonidos/viento.ogg` = `res/raw/viento.ogg`); no suena al abrir una dirección |
 | Traductor como ícono en la barra de direcciones | ✅ 1.4.0 menú del ícono 文A | ✅ 1.4.0 hoja del ícono | |
 | Accesos del inicio (cada uno agrega los suyos, con el ícono del sitio) | ✅ 1.4.2: hasta 8, botón Agregar, ✕ para quitar; ícono buscado sin cookies por el proceso principal (`src/main/iconosAccesos.js`) | ✅ 1.4.2: hasta 8, botón Agregar, mantener apretado para quitar (`mobile/lib/src/accesos_rapidos.dart`) | Sin accesos de fábrica. El ícono se busca una vez y se guarda en el equipo; en el celu no se usan íconos SVG (se ve la inicial). En el celu un acceso a web.whatsapp.com abre la app de WhatsApp |
+| Barra de direcciones que recuerda sitios (completa al escribir) | ✅ 1.4.3 `ui/modules/autocompletar.js` | ✅ 1.4.3 `mobile/lib/src/autocompletar_direccion.dart` | Misma regla y mismas pruebas. Completa solo el nombre del sitio, el más visitado primero, desde el historial del equipo. En la PC no hay lista desplegable porque la página tapaba cualquier cosa debajo de la barra |
 | Tu IA (abre la IA de cada persona; reemplaza a "Patagonia AI") | ✅ 1.4.1 tarjeta en el Centro de privacidad | ✅ 1.4.1 botón ✨ arriba, Menú y Configuración | Misma lista (`src/shared/tuIA.js` = `mobile/lib/src/tu_ia.dart`). No lee la página ni le manda nada a la IA |
 
 ## Lista de prueba antes de publicar
@@ -62,6 +63,7 @@ Hacerla **en la PC y en el celular** con la versión que se va a publicar:
 - [ ] **Accesos del inicio**: agregar `youtube.com` sin nombre → aparece "YouTube" y al rato su ícono; abrirlo; quitarlo (PC: ✕; celu: mantener apretado).
 - [ ] **Google Meet**: se ve y se escucha (en la PC, también "Presentar ahora").
 - [ ] **Traductor**: una página en inglés y una en portugués; "Mostrar original".
+- [ ] **Barra que recuerda**: entrar a `youtube.com`, cerrar Patagonia del todo, abrirla y escribir `you` → se completa `youtube.com` marcado; Enter (celu: Ir) lo abre. Escribir `you tube` → busca, no completa.
 - [ ] **Buscador**: escribir algo en la barra → abre Brave Search. Cambiar a DuckDuckGo en Configuración → la próxima búsqueda va a DuckDuckGo. Volver a Brave.
 - [ ] **Modo chicos**: tildar (pide elegir un PIN dos veces), buscar algo para adultos en Brave (tiene que abrir safe.search.brave.com y no mostrar nada para adultos), destildar con un PIN equivocado (sigue prendido) y con el bueno (se apaga).
 - [ ] Favoritos: agregar uno, exportarlo e importarlo en el otro equipo.
