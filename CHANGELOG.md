@@ -11,6 +11,7 @@ El formato está inspirado en "Keep a Changelog" y el proyecto seguirá Versiona
 ### Agregado
 
 - ⌨️ **La barra de direcciones recuerda los sitios que visitaste (PC y celu).** Escribís las primeras letras, por ejemplo `you`, y Patagonia completa `youtube.com` sola, aunque hayas cerrado el navegador. Para entrar, tocá Enter (en el celu, Ir). Si querías otra cosa, seguí escribiendo y se reemplaza, o borrá la parte marcada. Primero sugiere los sitios que más usás. Sale del historial guardado en tu equipo: nada viaja por internet, y si borrás el historial, la barra se olvida de esos sitios.
+- 🔔 **Celular — te avisa cuando hay versión nueva, aunque Patagonia esté cerrada.** Una vez por día el celu mira si salió una versión nueva y, si hay, te llega una notificación: "Patagonia X ya está disponible. Tocá acá para actualizar". La tocás, se baja sola y Android te muestra el botón **Instalar** (ese último toque lo pide Android por seguridad, no se puede saltear). No perdés favoritos ni historial. Cada versión se avisa una sola vez, y se apaga con el mismo interruptor de siempre en Configuración → "Avisar si hay versión nueva". Para que llegue, Android tiene que tener permitidas las notificaciones de Patagonia.
 
 ---
 

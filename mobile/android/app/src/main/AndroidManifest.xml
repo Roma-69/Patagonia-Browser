@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Instalar la versión nueva de Patagonia desde el aviso, sin pasar por GitHub. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Para que el aviso diario de versión nueva siga programado después de reiniciar el celu. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
@@ -56,6 +58,11 @@
             android:name=".gecko.PatagoniaMediaService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <!-- Una vez por día mira si hay versión nueva y avisa (ver AvisoVersionNueva.kt). -->
+        <service
+            android:name=".AvisoVersionNueva$Tarea"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- Le pasa el APK bajado al instalador de Android (ver Actualizacion.kt). -->
         <provider
             android:name="androidx.core.content.FileProvider"
