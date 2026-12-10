@@ -18,6 +18,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import com.patagoniabrowser.patagonia_browser.gecko.AndroidPermissionRequester
 import com.patagoniabrowser.patagonia_browser.gecko.Descargas
 import com.patagoniabrowser.patagonia_browser.gecko.GeckoEngine
@@ -151,11 +152,31 @@ class MainActivity : FlutterActivity(), AndroidPermissionRequester {
     override fun onCreate(savedInstanceState: Bundle?) {
         launchUrl = webUrl(intent)
         super.onCreate(savedInstanceState)
+        AvisoVersionNueva.programar(this)
+        if (savedInstanceState == null) actualizarDesdeNotificacion(intent)
+    }
+
+    /** Se tocó la notificación de versión nueva: baja el APK y abre el instalador. */
+    private fun actualizarDesdeNotificacion(intent: Intent?) {
+        if (intent?.action != AvisoVersionNueva.ACCION) return
+        val apk = intent.getStringExtra(AvisoVersionNueva.EXTRA_APK)
+        setIntent(Intent(this, MainActivity::class.java))
+        Toast.makeText(this, "Bajando la versión nueva de Patagonia… Tarda un ratito (unos 100 MB).", Toast.LENGTH_LONG).show()
+        Actualizacion.instalar(this, apk) { resultado ->
+            val mensaje = when (resultado) {
+                "instalando" -> "Tocá \"Instalar\". Se instala arriba, sin perder favoritos ni historial."
+                "permiso" -> "Activá \"Permitir de esta fuente\" para Patagonia, volvé y tocá el aviso de versión nueva."
+                "ocupado" -> "Ya se está bajando la versión nueva. Esperá un momento."
+                else -> "No se pudo bajar. Probá desde el aviso de versión nueva, arriba en Patagonia."
+            }
+            Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
+        }
     }
 
     /** Patagonia ya estaba abierta y se tocó un acceso directo o un link de otra app: abrir el sitio en una pestaña. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        actualizarDesdeNotificacion(intent)
         val url = webUrl(intent) ?: return
         val channel = GeckoEngine.channel
         if (channel == null) launchUrl = url else channel.invokeMethod("openUrl", url)
