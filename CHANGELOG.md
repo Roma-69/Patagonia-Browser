@@ -6,7 +6,7 @@ El formato está inspirado en "Keep a Changelog" y el proyecto seguirá Versiona
 
 ---
 
-## [1.4.3] - Sin publicar (en prueba)
+## [1.4.3] - Publicada el 09/12/2026 (PC y Android)
 
 ### Agregado
 
