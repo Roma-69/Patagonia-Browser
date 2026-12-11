@@ -27,13 +27,15 @@
         "billetera", "app", "soporte", "ayuda", "verificar", "verificacion", "validar", "premio", "beneficio"];
 
     // Marcas que más usan las estafas en Argentina (y algunas de todo el mundo).
-    // "palabras": cómo aparece el nombre en una dirección trucha (en cualquier parte).
+    // "palabras": cómo aparece el nombre en una dirección trucha: al comienzo de una
+    //   parte de la dirección (mercadopago-ayuda.com, ayuda.mercadopago.top) o pegado a
+    //   una palabra de PREFIJOS (tumercadopago.com).
     // "etiquetas": nombres cortos que solo cuentan como palabra suelta (bna-online.com),
     //   y si hay "con", solo junto a alguna de esas palabras.
     // "oficiales": los sitios de verdad (y todo lo que cuelga de ellos).
     const MARCAS = [
         { nombre: "Mercado Pago", palabras: ["mercadopago"],
-            oficiales: [/^mercadopago\.com(\.(ar|br|mx|cl|co|pe|uy|ve|ec))?$/] },
+            oficiales: [/^mercadopago\.com(\.(ar|br|mx|cl|co|pe|uy|ve|ec))?$/, /^mercadopago\.cl$/] },
         { nombre: "Mercado Libre", palabras: ["mercadolibre", "mercadolivre"],
             oficiales: [/^mercadoli(b|v)re\.com(\.(ar|br|mx|cl|co|pe|uy|ve|ec|do|pa|cr|bo|gt|hn|ni|py|sv))?$/, /^mercadolibre\.(cl|com\.uy)$/] },
         { nombre: "ANSES", palabras: ["anses"], oficiales: ["anses.gob.ar", "anses.gov.ar"] },
@@ -50,23 +52,33 @@
         { nombre: "Banco Galicia", palabras: ["bancogalicia"], oficiales: ["bancogalicia.com", "bancogalicia.com.ar"] },
         { nombre: "Santander", palabras: ["santander"],
             oficiales: ["santander.com.ar", "santander.com", "santanderrio.com.ar", "bancosantander.es", "santander.com.br",
-                "santander.com.mx", "santander.cl", "santander.com.uy", "santander.co.uk"] },
+                "santander.com.mx", "santander.cl", "santander.com.uy", "santander.co.uk", "santander.pt", "santander.de",
+                "santander.pl", "santanderbank.com", "santanderconsumerusa.com",
+                /^santanderconsumer\.(com|es|de|pt|it|fr|be|nl|at|pl|no|se|dk|fi|co\.uk|com\.ar|com\.br|cl)$/,
+                // Santander también es una provincia de España y un departamento de Colombia.
+                "santander.gov.co", "cantabria.es"] },
         { nombre: "BBVA", palabras: ["bbva"],
-            oficiales: ["bbva.com.ar", "bbva.com", "bbva.es", "bbva.mx", "bbva.pe", "bbva.com.co", "bbva.com.uy"] },
+            oficiales: ["bbva.com.ar", "bbva.com", "bbva.es", "bbva.mx", "bbva.pe", "bbva.com.co", "bbva.com.uy", "bbva.it",
+                "bbva.pt", "bbva.ch", "bbva.com.tr", "bbvaresearch.com", "bbvaopenmind.com", "bbvaspark.com"] },
         { nombre: "Banco Macro", palabras: ["bancomacro"], etiquetas: ["macro"], con: BANCO, oficiales: ["macro.com.ar"] },
         { nombre: "Banco Patagonia", palabras: ["bancopatagonia"], oficiales: ["bancopatagonia.com.ar"] },
         { nombre: "Banco Supervielle", palabras: ["supervielle"], oficiales: ["supervielle.com.ar"] },
         { nombre: "Banco Credicoop", palabras: ["credicoop"], oficiales: ["bancocredicoop.coop"] },
-        { nombre: "ICBC", etiquetas: ["icbc"], oficiales: ["icbc.com.ar", "icbc.com.cn"] },
+        // icbc.com es otra empresa (un seguro de autos de Canadá), no una imitación.
+        { nombre: "ICBC", etiquetas: ["icbc"], oficiales: ["icbc.com.ar", "icbc.com.cn", "icbc.com", "icbc-us.com"] },
         { nombre: "Ualá", palabras: ["ualabis"], etiquetas: ["uala"], oficiales: ["uala.com.ar", "uala.com", "uala.com.mx", "uala.com.co"] },
         { nombre: "MODO", etiquetas: ["modo"], con: BANCO, oficiales: ["modo.com.ar"] },
         { nombre: "Personal Pay", palabras: ["personalpay"], oficiales: ["personalpay.com.ar"] },
         { nombre: "Naranja X", palabras: ["naranjax", "tarjetanaranja"], oficiales: ["naranjax.com", "naranja.com"] },
         { nombre: "Brubank", palabras: ["brubank"], oficiales: ["brubank.com"] },
-        { nombre: "PayPal", palabras: ["paypal"], oficiales: ["paypal.com", "paypal.me", "paypalobjects.com", "paypal-community.com", "paypalcorp.com"] },
-        { nombre: "Netflix", palabras: ["netflix"], oficiales: ["netflix.com", "netflix.net", "netflixtechblog.com"] },
-        { nombre: "WhatsApp", palabras: ["whatsapp"], oficiales: ["whatsapp.com", "whatsapp.net"] },
-        { nombre: "Apple (iCloud)", palabras: ["icloud", "appleid"], oficiales: ["icloud.com", "apple.com"] }
+        { nombre: "PayPal", palabras: ["paypal"],
+            oficiales: ["paypal.com", "paypal.me", "paypalobjects.com", "paypal-community.com", "paypalcorp.com",
+                /^paypal\.(de|fr|es|it|nl|be|at|ch|pl|ca|jp|cn|co\.uk|com\.au|com\.ar|com\.br|com\.mx|com\.hk|com\.sg)$/] },
+        { nombre: "Netflix", palabras: ["netflix"],
+            oficiales: ["netflix.com", "netflix.net", "netflixtechblog.com", "netflixstudios.com", "netflixhouse.com",
+                "netflixanimation.com"] },
+        { nombre: "WhatsApp", palabras: ["whatsapp"], oficiales: ["whatsapp.com", "whatsapp.net", "whatsappbrand.com"] },
+        { nombre: "Apple (iCloud)", palabras: ["icloud", "appleid"], oficiales: ["icloud.com", "apple.com", "icloud.com.cn", "apple.com.cn"] }
     ];
 
     function normalizarHost(host) {
@@ -148,6 +160,13 @@
             .replace(/5/g, "s").replace(/7/g, "t").replace(/[^a-z]/g, "");
     }
 
+    // Palabras que las estafas pegan delante de la marca sin guion (tumercadopago.com,
+    // wwwbna-online.com). Fuera de estas, la marca tiene que empezar una parte de la
+    // dirección: así "fans.es" no es ANSES ni "digitalcloud.com" es iCloud.
+    const PREFIJOS = ["mi", "tu", "su", "my", "app", "web", "www", "home", "login", "online", "seguro", "segura",
+        "seguridad", "soporte", "ayuda", "cliente", "clientes", "portal", "acceso", "ingreso", "secure", "verify",
+        "verificar", "oficial", "official", "nuevo", "nueva", "new", "info"].map(parecido);
+
     const PALABRAS = MARCAS.flatMap(marca => (marca.palabras || []).map(palabra => ({ marca, clave: parecido(palabra) })));
     const ETIQUETAS = MARCAS.flatMap(marca => (marca.etiquetas || []).map(etiqueta => ({
         marca, clave: parecido(etiqueta), con: marca.con ? marca.con.map(parecido) : null
@@ -162,14 +181,20 @@
         if (!limpio || /^\d+\.\d+\.\d+\.\d+$/.test(limpio) || limpio.includes(":")) return null;
         const sitio = sitioDe(limpio);
         const latino = aLatin(limpio);
-        const comparable = parecido(latino);
+        const trozos = latino.split(/[.-]+/).filter(Boolean);
+        // Lo que se lee desde el comienzo de cada parte hasta el final (mercado-pago.app → "mercadopagoapp", "pagoapp", "app").
+        const desdeCadaParte = trozos.map((_, i) => parecido(trozos.slice(i).join("")));
+        const empiezaCon = clave => desdeCadaParte.some(texto =>
+            texto.startsWith(clave) || PREFIJOS.some(prefijo => texto.startsWith(prefijo + clave)));
         for (const { marca, clave } of PALABRAS) {
-            if (comparable.includes(clave) && !esOficial(marca, sitio)) return { motivo: "imitacion", marca: marca.nombre, sitio };
+            if (empiezaCon(clave) && !esOficial(marca, sitio)) return { motivo: "imitacion", marca: marca.nombre, sitio };
         }
-        const partes = latino.split(/[.-]+/).map(parecido).filter(Boolean);
+        const partes = trozos.map(parecido).filter(Boolean);
         for (const { marca, clave, con } of ETIQUETAS) {
             if (!partes.includes(clave) || esOficial(marca, sitio)) continue;
-            if (con && !partes.some(parte => parte !== clave && con.some(palabra => parte.includes(palabra)))) continue;
+            // La palabra tiene que empezar o terminar la parte: "happy" no cuenta como "app".
+            if (con && !partes.some(parte => parte !== clave &&
+                con.some(palabra => parte.startsWith(palabra) || parte.endsWith(palabra)))) continue;
             return { motivo: "imitacion", marca: marca.nombre, sitio };
         }
         return null;

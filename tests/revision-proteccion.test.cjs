@@ -186,13 +186,38 @@ test('escudo: el bloqueador corta la página peligrosa antes de que cargue', asy
         registerPreloadScript() { return 'prueba'; }, unregisterPreloadScript() {}
     };
     const gestor = crearProteccion({ sesion, directorioDatos: dir, rutaMotorIncluido: archivo, fetchImpl: null,
-        revisarNavegacion: d => d.url.includes('estafa') });
+        // Como el escudo real: decide él qué cortar (página entera o recuadro de la lista).
+        revisarNavegacion: d => d.url.includes('estafa') && (d.resourceType === 'mainFrame' || d.url.includes('lista')) });
     t.after(async () => { gestor.cerrar(); await fs.rm(dir, { recursive: true, force: true }); });
     await gestor.iniciar();
     const responder = detalles => new Promise(resolve => manejador({ id: 1, method: 'GET', webContentsId: 1, ...detalles }, resolve));
     assert.deepEqual(await responder({ resourceType: 'mainFrame', url: 'https://estafa.top/' }), { cancel: true });
     assert.deepEqual(await responder({ resourceType: 'mainFrame', url: 'https://bien.example/' }), {});
     assert.notDeepEqual(await responder({ resourceType: 'subFrame', url: 'https://estafa.top/', referrer: 'https://bien.example/' }), { cancel: true });
+    assert.deepEqual(await responder({ resourceType: 'subFrame', url: 'https://estafa-lista.top/', referrer: 'https://bien.example/' }), { cancel: true });
+});
+
+test('escudo: frena estafas aunque el motor de anuncios no pueda arrancar', async t => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'patagonia-escudo-'));
+    const crearSesion = () => ({
+        // Como Electron: onBeforeRequest(null) saca el que estaba.
+        webRequest: { onBeforeRequest(...args) { this.antes = args.length > 1 ? args[1] : args[0]; }, onHeadersReceived() {} },
+        registerPreloadScript() { return 'prueba'; }, unregisterPreloadScript() {}
+    });
+    const sesion = crearSesion();
+    const incognito = crearSesion();
+    const gestor = crearProteccion({ sesion, directorioDatos: dir, rutaMotorIncluido: path.join(dir, 'no-existe.bin'),
+        fetchImpl: null, revisarNavegacion: d => d.resourceType === 'mainFrame' && d.url.includes('estafa') });
+    t.after(async () => { gestor.cerrar(); await fs.rm(dir, { recursive: true, force: true }); });
+    await assert.rejects(gestor.iniciar());
+    gestor.agregarSesion(incognito);
+    for (const s of [sesion, incognito]) {
+        const responder = detalles => new Promise(resolve => s.webRequest.antes({ webContentsId: 1, ...detalles }, resolve));
+        assert.deepEqual(await responder({ resourceType: 'mainFrame', url: 'https://estafa.top/' }), { cancel: true });
+        assert.deepEqual(await responder({ resourceType: 'mainFrame', url: 'https://bien.example/' }), {});
+    }
+    gestor.cerrar();
+    assert.equal(sesion.webRequest.antes, null, 'al cerrar se saca el escudo de la sesión');
 });
 
 test('incógnito: la misma protección cubre una segunda sesión sin registrar dos veces el IPC', async t => {

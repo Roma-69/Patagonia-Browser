@@ -87,13 +87,18 @@ function crearEscudoPC({ directorioDatos, rutaListaIncluida, fetchImpl = globalT
         }
     }
 
-    // Lo llama el bloqueador para cada página que se abre en una pestaña.
-    // true = la página se frenó (y ya se avisó para mostrar la pantalla roja).
+    // Lo llama el bloqueador para cada pedido. true = cortarlo.
+    // - Página entera: se frena y se avisa para mostrar la pantalla roja.
+    // - Recuadro dentro de otra página (iframe): se corta sin aviso, pero solo si está
+    //   en la lista de páginas peligrosas. Las imitaciones de marca no se cortan
+    //   adentro de otra página, para no romper sitios buenos por un parecido.
     function revisarNavegacion(detalles) {
-        if (detalles?.resourceType !== "mainFrame") return false;
+        const tipo = detalles?.resourceType;
+        if (tipo !== "mainFrame" && tipo !== "subFrame") return false;
         const resultado = escudo.revisar(detalles.url);
         if (!resultado) return false;
         if (permitidos.get(detalles.webContentsId)?.has(resultado.host)) return false;
+        if (tipo === "subFrame") return resultado.motivo === "lista";
         alBloquear?.(detalles.webContentsId, detalles.url, resultado);
         return true;
     }
