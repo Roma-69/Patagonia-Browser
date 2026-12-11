@@ -11,6 +11,6 @@ document.getElementById('volver').addEventListener('click', () => {
 });
 document.getElementById('entrar').addEventListener('click', async () => {
   if (!/^https?:\/\//i.test(destino)) return;
-  await browser.runtime.sendMessage({ tipo: 'entrar', url: destino });
+  await browser.runtime.sendMessage({ tipo: 'entrar', url: destino, pestana: Number(datos.get('t')) });
   location.replace(destino);
 });

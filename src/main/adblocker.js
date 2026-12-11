@@ -150,6 +150,8 @@ function crearProteccion({
 }) {
     const archivoMotor = path.join(directorioDatos, ARCHIVO_MOTOR);
     const sesiones = [sesion];
+    // Sesiones que por ahora solo tienen el escudo (el motor de anuncios todavía no arrancó).
+    const soloEscudo = new Set();
     const archivoSitios = path.join(directorioDatos, "proteccion-sitios.json");
     const contadores = new Map();
     let sitiosPermitidos = new Set();
@@ -201,7 +203,7 @@ function crearProteccion({
 
         nuevoBloqueador.onBeforeRequest = (detalles, responder) => {
             // Escudo contra estafas: la página peligrosa no llega a cargar.
-            if (detalles.resourceType === "mainFrame" && revisarNavegacion?.(detalles)) responder({ cancel: true });
+            if (revisarNavegacion?.(detalles)) responder({ cancel: true });
             else if (permitidoParaDetalle(detalles)) responder({});
             else antesDeSolicitud(detalles, responder);
         };
@@ -275,7 +277,21 @@ function crearProteccion({
         disponible = true;
     }
 
+    // El escudo contra estafas no depende del motor de anuncios: si el motor tarda o
+    // no puede arrancar (listas rotas, sin internet), las estafas se siguen frenando.
+    // Cuando el motor arranca, ocupa este mismo lugar y revisa el escudo él mismo.
+    function protegerSinMotor(cadaSesion) {
+        if (typeof revisarNavegacion !== "function" || typeof cadaSesion?.webRequest?.onBeforeRequest !== "function") return;
+        cadaSesion.webRequest.onBeforeRequest({ urls: ["<all_urls>"] }, (detalles, responder) => {
+            let cortar = false;
+            try { cortar = revisarNavegacion(detalles); } catch (error) { console.error("El escudo no pudo revisar una página:", error.message); }
+            responder(cortar ? { cancel: true } : {});
+        });
+        soloEscudo.add(cadaSesion);
+    }
+
     function habilitarEn(motor, cadaSesion, extra) {
+        soloEscudo.delete(cadaSesion);
         if (motor.isBlockingEnabled(cadaSesion)) return;
         if (extra) sinRegistrarIPC(() => motor.enableBlockingInSession(cadaSesion));
         else motor.enableBlockingInSession(cadaSesion);
@@ -286,6 +302,7 @@ function crearProteccion({
         if (cerrada || sesiones.includes(otra)) return;
         sesiones.push(otra);
         if (bloqueador) habilitarEn(bloqueador, otra, true);
+        else protegerSinMotor(otra);
     }
 
     async function descargarMotor() {
@@ -457,9 +474,13 @@ function crearProteccion({
             if (bloqueador?.isBlockingEnabled(cadaSesion)) sinRegistrarIPC(() => bloqueador.disableBlockingInSession(cadaSesion));
         }
         if (bloqueador?.isBlockingEnabled(sesion)) bloqueador.disableBlockingInSession(sesion);
+        for (const cadaSesion of soloEscudo) cadaSesion.webRequest.onBeforeRequest(null);
+        soloEscudo.clear();
         bloqueador = null;
         disponible = false;
     }
+
+    protegerSinMotor(sesion);
 
     return { iniciar, estado, reiniciarPestana, olvidarPestana, alternarSitio, actualizarSiHaceFalta, esperar, cerrar, agregarSesion, scriptletsYouTube };
 }

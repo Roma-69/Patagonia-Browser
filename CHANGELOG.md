@@ -6,6 +6,18 @@ El formato está inspirado en "Keep a Changelog" y el proyecto seguirá Versiona
 
 ---
 
+## [Próxima versión] - Sin publicar (PC y Android)
+
+### Corregido
+
+- 🛡️ **El escudo contra estafas ya no frena sitios que no son estafas (PC y celu).** Si una dirección tenía el nombre de una marca escondido entre otras letras, salía la pantalla roja aunque el sitio fuera bueno. Por ejemplo, `fans.es` aparecía como si fuera ANSES, `digitalcloud.com` como si fuera iCloud y el sitio del Racing de Santander como si fuera el banco. Ahora la marca cuenta solo si aparece al principio de una parte de la dirección (`mercadopago-ayuda.com`, `ayuda.mercadopago.top`) o pegada a palabras típicas de las estafas (`tumercadopago.com`, `wwwmercadopago.com`). Las estafas de siempre se siguen frenando igual. También se sumaron sitios oficiales que faltaban, como Santander de Portugal y de EE.UU., PayPal de otros países, BBVA de Italia, iCloud de China y Mercado Pago de Chile.
+- 🚪 **"Entrar igual" funciona igual en la PC y en el celu.** En el celu dejaba pasar el sitio en todas las pestañas durante media hora, incluidas las de incógnito. Ahora vale solo para la pestaña donde lo tocaste y se olvida al cerrarla, como en la PC.
+- 🧱 **El escudo también revisa los recuadros dentro de una página (PC y celu).** Si un sitio cualquiera mostraba adentro un pedazo de una página de la lista de estafas conocidas, ese pedazo se cargaba igual. Ahora se corta sin aviso. Lo que solo se parece a una marca no se corta adentro de otra página, para no romper sitios buenos.
+- 💪 **PC — el escudo ya no depende del bloqueador de anuncios.** Si las listas de anuncios no podían arrancar (por ejemplo, sin internet y con el archivo dañado), el escudo tampoco frenaba nada. Ahora el escudo funciona igual, también en incógnito.
+- 📅 **Celu — usa siempre la lista de estafas más nueva.** Si hacía mucho que el celu no podía bajar la lista, seguía usando la vieja aunque una actualización de Patagonia trajera una más nueva. Ahora usa la más reciente de las dos, como la PC.
+
+---
+
 ## [1.4.3] - Publicada el 09/12/2026 (PC y Android)
 
 ### Agregado

@@ -87,6 +87,58 @@ test("los sitios oficiales de ARCA y los bancos, y las palabras comunes, pasan",
     }
 });
 
+test("no confunde sitios comunes con marcas (falsos positivos de la revisión de diciembre 2026)", () => {
+    const escudo = crearEscudo("");
+    for (const url of ["https://fans.es/", "https://www.plans.es/", "https://trans-escolar.com.ar/", "https://digitalcloud.com/",
+        "https://mailcloud.net/", "https://localcloud.io/", "https://icbc.com/", "https://racingsantander.com/",
+        "https://www.santander.gov.co/", "https://www.santanderbank.com/", "https://www.santander.pt/",
+        "https://www.santanderconsumer.es/", "https://www.paypal.de/", "https://www.bbva.it/", "https://www.bbvaresearch.com/",
+        "https://www.netflixhouse.com/", "https://whatsappbrand.com/", "https://www.icloud.com.cn/", "https://ami-argentina.org/",
+        "https://www.mercadopago.cl/", "https://modo-happy.com/"]) {
+        assert.equal(escudo.revisar(url), null, url);
+    }
+});
+
+test("sigue frenando la marca pegada a otra palabra o al final de la dirección", () => {
+    const escudo = crearEscudo("");
+    const casos = {
+        "https://tumercadopago.com/": "Mercado Pago",
+        "https://wwwmercadopago.com.ar/": "Mercado Pago",
+        "https://mercado-pago.app/": "Mercado Pago",
+        "https://mercadopagoar.com/": "Mercado Pago",
+        "https://rnercadopago.com/": "Mercado Pago",
+        "https://seguridad.anses-gob.ar/": "ANSES",
+        "https://login.paypal.com.cuenta.top/": "PayPal",
+        "https://soporte-icloud.com/": "Apple (iCloud)",
+        "https://santander-ar.online/": "Santander",
+        "https://misantander.com/": "Santander"
+    };
+    for (const [url, marca] of Object.entries(casos)) {
+        assert.equal(escudo.revisar(url)?.marca, marca, url);
+    }
+});
+
+test("PC: los recuadros de páginas de la lista se cortan; las imitaciones adentro de otra página, no", async t => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "patagonia-escudo-"));
+    t.after(() => fs.rm(dir, { recursive: true, force: true }));
+    const lista = path.join(dir, "incluida.txt");
+    await fs.writeFile(lista, "estafa-lista.top\n");
+    const avisos = [];
+    const escudo = crearEscudoPC({ directorioDatos: dir, rutaListaIncluida: lista, fetchImpl: null,
+        alBloquear: (...args) => avisos.push(args) });
+    await escudo.iniciar();
+    const revisar = (resourceType, url) => escudo.revisarNavegacion({ resourceType, webContentsId: 3, url });
+    assert.equal(revisar("subFrame", "https://estafa-lista.top/pagar"), true);
+    assert.equal(revisar("subFrame", "https://mercadopago-ayuda.top/"), false);
+    assert.equal(revisar("image", "https://estafa-lista.top/x.png"), false);
+    assert.equal(avisos.length, 0, "un recuadro no muestra la pantalla roja");
+    assert.equal(revisar("mainFrame", "https://mercadopago-ayuda.top/"), true);
+    assert.equal(avisos.length, 1);
+    // "Entrar igual" en esa pestaña también deja ver sus recuadros de ese sitio.
+    escudo.permitir(3, "https://estafa-lista.top/");
+    assert.equal(revisar("subFrame", "https://estafa-lista.top/pagar"), false);
+});
+
 test("la lista frena el dominio y todo lo que cuelga de él", () => {
     const escudo = crearEscudo("# comentario\nestafa-ejemplo.top\n0.0.0.0 virus-ejemplo.xyz\n||otra-estafa.click^\nno valido\n");
     assert.equal(escudo.cantidad(), 3);
@@ -123,7 +175,7 @@ test("bajar las listas prueba las copias en orden y rechaza respuestas rotas", a
     await assert.rejects(bajarListas(async () => { throw new Error("sin red"); }), /No se pudo bajar/);
 });
 
-test("en la PC frena solo la página principal, avisa y respeta 'Entrar igual' por pestaña", async t => {
+test("en la PC frena la página, avisa solo por la página entera y respeta 'Entrar igual' por pestaña", async t => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "patagonia-escudo-"));
     t.after(() => fs.rm(dir, { recursive: true, force: true }));
     const incluida = path.join(dir, "incluida.txt");
@@ -133,7 +185,8 @@ test("en la PC frena solo la página principal, avisa y respeta 'Entrar igual' p
         alBloquear: (...datos) => avisos.push(datos) });
     assert.equal(await escudo.iniciar(), 1);
     const url = "https://estafa-ejemplo.top/clave";
-    assert.equal(escudo.revisarNavegacion({ resourceType: "subFrame", url, webContentsId: 7 }), false);
+    assert.equal(escudo.revisarNavegacion({ resourceType: "subFrame", url, webContentsId: 7 }), true);
+    assert.equal(avisos.length, 0, "un recuadro se corta sin pantalla roja");
     assert.equal(escudo.revisarNavegacion({ resourceType: "mainFrame", url: "https://www.anses.gob.ar/", webContentsId: 7 }), false);
     assert.equal(escudo.revisarNavegacion({ resourceType: "mainFrame", url, webContentsId: 7 }), true);
     assert.equal(avisos.length, 1);
@@ -197,4 +250,70 @@ test("la pantalla roja no se borra cuando la carga frenada termina, y sí al ir 
     contenido.emit("did-start-navigation", {}, "https://www.google.com/", false, true);
     assert.equal(pestana.peligro, null);
     assert.equal(vista.visible, true);
+});
+
+// Los objetos que vienen del Android simulado son de otro "mundo" de JavaScript: se comparan como datos.
+const plano = valor => JSON.parse(JSON.stringify(valor));
+
+// El escudo del celu (extensión patagonia_escudo/escudo.js) corrido con un Android simulado.
+async function escudoCelu({ guardado = {}, incluida = "" } = {}) {
+    const vm = require("node:vm");
+    const carpeta = path.join(__dirname, "..", "mobile", "android", "app", "src", "main", "assets", "patagonia_escudo");
+    const oyentes = {};
+    const almacen = { ...guardado };
+    const contexto = {
+        URL, URLSearchParams, Date, Promise, Number, String, Boolean, console,
+        setInterval: () => 0,
+        fetch: async url => url === "moz-extension://escudo/escudo-lista.txt"
+            ? { ok: true, text: async () => incluida }
+            : { ok: false, text: async () => "" },
+        browser: {
+            runtime: { getURL: archivo => `moz-extension://escudo/${archivo}`, onMessage: { addListener: fn => { oyentes.mensaje = fn; } } },
+            webRequest: { onBeforeRequest: { addListener: (fn, filtro) => { oyentes.pedido = fn; oyentes.filtro = filtro; } } },
+            tabs: { onRemoved: { addListener: fn => { oyentes.cerrada = fn; } } },
+            storage: { local: {
+                get: async claves => Object.fromEntries([].concat(claves).filter(c => c in almacen).map(c => [c, almacen[c]])),
+                set: async datos => Object.assign(almacen, datos)
+            } }
+        }
+    };
+    contexto.globalThis = contexto;
+    vm.createContext(contexto);
+    for (const archivo of ["escudo-reglas.js", "escudo.js"]) {
+        vm.runInContext(await fs.readFile(path.join(carpeta, archivo), "utf8"), contexto, { filename: archivo });
+    }
+    await new Promise(resolve => setImmediate(resolve));
+    await new Promise(resolve => setImmediate(resolve));
+    return oyentes;
+}
+
+test("celu: 'Entrar igual' vale solo en esa pestaña y se olvida al cerrarla, como en la PC", async () => {
+    const celu = await escudoCelu();
+    const url = "https://mercadopago-seguridad.com/login";
+    const pedir = (tabId, type = "main_frame") => celu.pedido({ url, tabId, type });
+    assert.match(pedir(4).redirectUrl, /aviso\.html\?.*t=4/);
+    await celu.mensaje({ tipo: "entrar", url, pestana: 4 }, { tab: { id: 4 } });
+    assert.deepEqual(plano(pedir(4)), {});
+    assert.ok(pedir(5).redirectUrl, "otra pestaña (por ejemplo, una de incógnito) sigue frenada");
+    celu.cerrada(4);
+    assert.ok(pedir(4).redirectUrl);
+});
+
+test("celu: los recuadros de la lista se cortan sin pantalla roja; las imitaciones adentro de otra página, no", async () => {
+    const celu = await escudoCelu({ incluida: "# Generado el 2026-12-01\nestafa-lista.top\n" });
+    assert.deepEqual(plano(celu.filtro.types).sort(), ["main_frame", "sub_frame"]);
+    assert.deepEqual(plano(celu.pedido({ url: "https://estafa-lista.top/x", tabId: 2, type: "sub_frame" })), { cancel: true });
+    assert.deepEqual(plano(celu.pedido({ url: "https://mercadopago-ayuda.top/", tabId: 2, type: "sub_frame" })), {});
+    assert.ok(celu.pedido({ url: "https://estafa-lista.top/x", tabId: 2, type: "main_frame" }).redirectUrl);
+});
+
+test("celu: si la lista guardada es más vieja que la que trae la app, usa la de la app", async () => {
+    const vieja = { lista: "vieja-estafa.top", fecha: Date.parse("2026-10-01") };
+    const incluida = "# Escudo contra estafas de Patagonia. Generado el 2026-12-01 por scripts/actualizar-listas-escudo.cjs.\nnueva-estafa.top\n";
+    let celu = await escudoCelu({ guardado: vieja, incluida });
+    assert.ok(celu.pedido({ url: "https://nueva-estafa.top/", tabId: 1, type: "main_frame" }).redirectUrl);
+    const nueva = { lista: "bajada-estafa.top", fecha: Date.parse("2026-12-05") };
+    celu = await escudoCelu({ guardado: nueva, incluida });
+    assert.ok(celu.pedido({ url: "https://bajada-estafa.top/", tabId: 1, type: "main_frame" }).redirectUrl);
+    assert.deepEqual(plano(celu.pedido({ url: "https://nueva-estafa.top/", tabId: 1, type: "main_frame" })), {});
 });
