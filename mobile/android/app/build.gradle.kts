@@ -87,7 +87,7 @@ android {
 }
 
 dependencies {
-    implementation("org.mozilla.geckoview:geckoview:161.0.20261130185826")
+    implementation("org.mozilla.geckoview:geckoview:162.0.20261218144139")
 }
 
 kotlin {

@@ -25,8 +25,9 @@ Local (Windows con Windows SDK): `npm ci`, `npm test`, `npm run make:msix`.
 ## Requisitos de Microsoft que afectan a Patagonia
 
 - **Política 10.2.1 (navegadores):** motor Chromium o Gecko, **como mucho 2 versiones mayores atrás** del último
-  Chromium. Patagonia 1.0.9 usa Electron 45 = Chromium 156. Cuando Chrome avance, hay que actualizar Electron
-  y mandar una versión nueva a la Store.
+  Chromium. Patagonia 1.4.4 usa Electron 45 = Chromium 156. **Al 28/12/2026 Chrome estable
+  es 160, así que la Store pide 158 o más: no mandar otra versión con Electron 45.** Electron 46 (Chromium 160)
+  tiene salida estable prevista para el 05/01/2027. Mirar esto antes de cada envío.
 - **runFullTrust:** capacidad restringida que necesitan todas las apps de escritorio (Electron). Partner Center
   pide justificarla (texto abajo).
 - **Versiones:** cada envío necesita una versión mayor que la anterior (`package.json` → `X.Y.Z.0`).
@@ -48,6 +49,8 @@ Local (Windows con Windows SDK): `npm ci`, `npm test`, `npm run make:msix`.
    restricciones a internet** (es un navegador).
 5. **Paquetes:** subir el `.msix` del borrador.
 6. **Descripción de la Store (español):** textos de abajo y capturas de `docs/store/`.
+   **En cada versión, cambiar también "Novedades de esta versión"** (Store listings): si no, la Store
+   sigue mostrando las de la versión anterior.
 7. **Opciones de envío → Notas para certificación:** pegar la justificación de abajo.
 8. **Enviar a la Store.** La certificación suele tardar de unas horas a unos días.
 
@@ -75,6 +78,18 @@ Favoritos, historial y pestañas guardados en tu equipo
 Basado en Chromium 156
 
 **Palabras clave:** navegador, privacidad, bloqueador de anuncios, traductor, chromium
+
+### Novedades de esta versión (para el próximo envío)
+
+Incluye lo de la 1.4.2 a la 1.4.4, porque la Store mostraba todavía las novedades de la 1.4.1.
+Actualizar el texto si el envío trae algo más.
+
+Novedades:
+• El escudo contra estafas reconoce ARCA y los bancos argentinos, y ya no frena sitios buenos por un parecido en el nombre.
+• La barra de direcciones recuerda los sitios que visitaste y los completa sola.
+• Modo chicos con PIN.
+• Accesos del inicio a tu gusto: agregás los sitios que usás, con su ícono.
+• Motor actualizado, con arreglos de seguridad.
 
 ### Notas para certificación (justificación de runFullTrust)
 

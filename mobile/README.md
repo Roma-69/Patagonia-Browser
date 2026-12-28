@@ -4,7 +4,7 @@ Proyecto Flutter para Android y iPhone.
 
 ## 1.1.0: Android pasa a GeckoView + uBlock Origin
 
-- En **Android** las páginas se muestran con **GeckoView 159** (el motor de Mozilla) y los anuncios
+- En **Android** las páginas se muestran con **GeckoView 162** (el motor de Mozilla) y los anuncios
   los bloquea **uBlock Origin 1.75.0**, incluido sin modificar. La interfaz es la misma de siempre
   (pestañas, barra, favoritos, historial, modo escritorio, inicio, Tu IA), escrita en Flutter.
 - En **iPhone** no cambia nada: sigue con WebKit y las reglas propias de Patagonia.

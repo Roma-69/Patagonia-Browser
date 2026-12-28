@@ -6,7 +6,12 @@ El formato está inspirado en "Keep a Changelog" y el proyecto seguirá Versiona
 
 ---
 
-## [Próxima versión] - Sin publicar (PC y Android)
+## [1.4.4] - Sin publicar (PC y Android)
+
+### Seguridad
+
+- ⚙️ **Motores al día (PC y celu).** La PC pasa a Electron 45.8.2 y el celu a GeckoView 162 (el motor de Firefox). Traen arreglos de seguridad y de funcionamiento.
+- 🧩 **PC — se cerró una falla en una pieza interna.** Una página preparada a propósito podía trabar Patagonia al analizar su contenido (pieza `parse5`). También se actualizaron las herramientas con las que se arma el programa.
 
 ### Corregido
 
